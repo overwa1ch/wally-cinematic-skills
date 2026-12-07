@@ -1,7 +1,0 @@
-interface:
-  display_name: "Wally Asset Designer"
-  short_description: "Prepare reusable image assets, optional dynamic character refs, and whitebox visual specs"
-  default_prompt: "Use $wally-asset-designer to prepare the requested image assets, optional dynamic character video references, or whitebox visual specifications from the current materials."
-
-policy:
-  allow_implicit_invocation: false

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Wally Cinematic Visual Style Extractor"
+  short_description: "Extract evidence-backed reusable visual style systems"
+  default_prompt: "Use $wally-cinematic-visual-style-extractor to identify or extract an evidence-backed reusable visual style system from these materials."
+
+policy:
+  allow_implicit_invocation: false

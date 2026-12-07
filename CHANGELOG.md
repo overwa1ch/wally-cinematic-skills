@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-07
+
+- 全系列统一更名为 `wally-cinematic-skills`，9 项 Wally 技能目录、frontmatter `name`、版本前缀、触发名与跨模块引用统一改为 `wally-cinematic-*`：`wally-cinematic-story-idea-generator`、`wally-cinematic-helper`、`wally-cinematic-screenplay-writer`、`wally-cinematic-storyboard-designer`、`wally-cinematic-asset-designer`、`wally-cinematic-camera-designer`、`wally-cinematic-performance-designer`、`wally-cinematic-visual-style-extractor`、`wally-cinematic-sound-designer`；第三方入口 `higgsfield-fight-scene` 保留原名与 56 份冻结源文件不变，仅更新外层包装引用的下游技能名。同步更新 `README.md`、`THIRD_PARTY_NOTICES.md`、CI workflow（`validate-wally-cinematic-skills`）、校验脚本与合同单测。
+
 ## 2026-12-03
 
 - Asset V3.17 移除 `Cxx` 左栏颈部截头无头设计及全部相关条款：鉴于无头正面视图生图稳定性较差，将 `Cxx` 16:9 三栏版式改为左栏完整带头正面全身、中栏严格 0° 带头纯背面全身、右栏大幅面部与正面细节特写，左中双栏保持同尺度且头顶、肩线／领口与脚底三对齐。同步重绘 `assets/cxx-layout-board.svg` 与 `assets/cxx-layout-board.png`（`1600×900`），清理 `types/cxx.md`、`types/dynamic-character-video.md`、`templates/dynamic-character-reference-10s.txt`、`wally-helper/references/workflow-guide.md`、`README.md` 与契约校验中的截头／无头遗留说明。

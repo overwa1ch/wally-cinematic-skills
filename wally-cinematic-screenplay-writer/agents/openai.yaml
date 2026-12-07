@@ -1,0 +1,7 @@
+interface:
+  display_name: "山音超级编剧大师"
+  short_description: "Create/revise screenplays, dialogue/VO wording, and scene diagnosis with Shanyin's four-format method"
+  default_prompt: "Use $wally-cinematic-screenplay-writer for the requested story, screenplay, dialogue, voiceover, or diagnosis task. Continue from the supplied material, select only useful methods and supported fields, and write less when uncertain."
+
+policy:
+  allow_implicit_invocation: false

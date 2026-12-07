@@ -1,0 +1,7 @@
+interface:
+  display_name: "Wally Cinematic Helper"
+  short_description: "Guide production decisions and tests; suggest tools"
+  default_prompt: "Use $wally-cinematic-helper to organize my current AI-video materials and identify the next professional step."
+
+policy:
+  allow_implicit_invocation: false

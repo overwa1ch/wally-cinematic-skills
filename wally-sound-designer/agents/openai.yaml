@@ -1,7 +1,0 @@
-interface:
-  display_name: "音效设计"
-  short_description: "结合具体画面和时间线设计音效点位、筛选素材、制作可比较试听版本，并处理两段配乐衔接和强弱拍衔接"
-  default_prompt: "使用 $wally-sound-designer 结合当前画面版本与时间线设计音效点位、筛选或试配素材，或处理两段配乐衔接与强弱拍衔接。"
-
-policy:
-  allow_implicit_invocation: false

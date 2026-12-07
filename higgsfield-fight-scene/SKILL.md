@@ -1,6 +1,6 @@
 ---
 name: higgsfield-fight-scene
-description: Use only when explicitly requested by name, or when the user asks for the Higgsfield fight method or 近身打斗 skill. Turns a close-quarters fight into beats of position, action, contact and reaction for wally-camera-designer to place on the timeline. Do not use for gunfights, chases, ordinary pushes or hand-offs.
+description: Use only when explicitly requested by name, or when the user asks for the Higgsfield fight method or 近身打斗 skill. Turns a close-quarters fight into beats of position, action, contact and reaction for wally-cinematic-camera-designer to place on the timeline. Do not use for gunfights, chases, ordinary pushes or hand-offs.
 ---
 
 # Higgsfield Fight Scene 项目入口
@@ -20,8 +20,8 @@ Version: `higgsfield-fight-scene@2026-10-30-v2.4-project-entry`
 - 不执行原文的 INGEST 协议，不改写原文或重新打包。用户提供新的格斗资料时，按项目技能更新流程备份并记录，另行决定是否纳入。
 - 归档保留了导入流程的示例文件名和已退役的打击物理资料名；本入口不依赖这些示例或退役资料，原文仅作来源保存。
 - `FIGHT STYLE LOCK` 及 P1–P6 等套路只在用户选定截拳道或咏春时使用。持枪缠斗、争枪、与感染者扭打等不属于这两种风格的近身戏，只采用原文的方法：按“位置 → 动作 → 对方反应 → 新位置”分拍；罕见动作给出日常类比、先接触的部位和沿受力方向的反应；每次接触写出对方身体的反应；用正面状态锁定动作；一场打斗尽量在两到四拍内解决；景别保证相关肢体在画面内。不套用截拳道站架、招式名称或固定节奏，也不在没有资料依据时自创军事格斗风格。
-- 原文提到的 ULTRALORDGEN、CINEDANCE 等格式引擎，在本项目由 `wally-camera-designer` 代替：分拍交给摄影与成像落到 THE SHOT 的时间段，打击声列入 AUDIO，景别要求写入 CAMERA 或对应时间段。原文要求放在提示词末尾的风格锁定，只在选定截拳道或咏春时写进最后一个打斗时间段。
-- 打斗拍子内可写到肢体、轨迹、接触部位与反应方向；拍子之外回到完整动作写法。人物在打斗中的意图与情绪反应由 `wally-performance-designer` 设计。
+- 原文提到的 ULTRALORDGEN、CINEDANCE 等格式引擎，在本项目由 `wally-cinematic-camera-designer` 代替：分拍交给摄影与成像落到 THE SHOT 的时间段，打击声列入 AUDIO，景别要求写入 CAMERA 或对应时间段。原文要求放在提示词末尾的风格锁定，只在选定截拳道或咏春时写进最后一个打斗时间段。
+- 打斗拍子内可写到肢体、轨迹、接触部位与反应方向；拍子之外回到完整动作写法。人物在打斗中的意图与情绪反应由 `wally-cinematic-performance-designer` 设计。
 - 写入提示词前按[提示词写作规则](references/prompt-writing-rules.md)检查；原文“不写禁止项”的要求与该规则一致。
 - 原文的版本说明、示例与参考来源只作方法依据，不代表当前项目的人物、动作或平台已经验证。
 

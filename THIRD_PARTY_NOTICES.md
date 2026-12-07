@@ -16,4 +16,4 @@ Camera and Performance methods reference the same article's Anamorphic Look and 
 
 ## Sound transition audio assets
 
-`wally-sound-designer/assets/music-transition/` bundles five processed FLAC layers derived from Freesound `CC0` recordings. Original titles, creators, Freesound source URLs, and layer mappings are listed in [SOURCES.md](wally-sound-designer/assets/music-transition/SOURCES.md).
+`wally-cinematic-sound-designer/assets/music-transition/` bundles five processed FLAC layers derived from Freesound `CC0` recordings. Original titles, creators, Freesound source URLs, and layer mappings are listed in [SOURCES.md](wally-cinematic-sound-designer/assets/music-transition/SOURCES.md).
