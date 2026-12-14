@@ -29,5 +29,5 @@ Version: `wally-cinematic-performance-designer@2026-10-30-v1.0-higgs-acting-fusi
 
 - 保留故事、上游 `## 作品定义`（若有，不将其元数据转写为画面物件或台词）、已确认台词及用户明确的执行决定，设计它们如何被表演出来。原创或改写台词属于 `wally-cinematic-screenplay-writer`。
 - 镜头划分、时长、时间戳、机位、灯光、成像和最终提示词组装属于 `wally-cinematic-camera-designer`；人物调度以已有分镜或白模为准。
-- 近身格斗的招式与拍子属于 `higgsfield-fight-scene`，人物表演负责打斗中的意图与反应。
+- 近身打斗中，人物表演负责每个人的意图、策略与情绪反应。
 - 仅在当前工作确实依赖缺失内容时指出缺口，不自动扩展任务。

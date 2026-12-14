@@ -12,7 +12,6 @@
 
 - 摄影、成像、灯光、声音空间、参考绑定和画面文字问题，由本技能修订；需要时读取[摄影问题排查](camera-troubleshooting.md)。
 - 死眼、反应错位、语气不对、互动因果不清等表演问题，说明位置与观察，交 `wally-cinematic-performance-designer` 修订表演，再由本技能重新组装。
-- 近身打斗的招式、接触或受击反应问题，交 `higgsfield-fight-scene` 修订分拍。
 - 台词措辞问题交 `wally-cinematic-screenplay-writer`；参考图本身的外观问题交 `wally-cinematic-asset-designer`。
 
 ## 修订判断

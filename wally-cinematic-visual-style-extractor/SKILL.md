@@ -71,7 +71,6 @@ Never leave abstract adjectives (`cinematic`, `premium`, `dreamy`, `authentic`, 
   - `wally-cinematic-asset-designer` — reusable image assets (`Cxx`/`Gxx`/`CSxx`/`Pxx`/`Pxx-state`/`Sxx`), optional dynamic character video, whitebox visual specs
   - `wally-cinematic-performance-designer` — character performance, intentions, tactics, beats & dialogue delivery
   - `wally-cinematic-camera-designer` — shot framing, camera movement, lighting, imaging look, sound space & final video-prompt assembly
-  - `higgsfield-fight-scene` — close-quarters combat beat choreography (explicitly requested only)
   - `wally-cinematic-sound-designer` — post-production SFX spotting, cue auditioning, synced-audio repair & music transitions
   - `wally-cinematic-helper` — cross-module guidance, workflow recommendations & artifact compatibility checks
 - **Downstream handoff mapping**:

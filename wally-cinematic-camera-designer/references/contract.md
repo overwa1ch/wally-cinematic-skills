@@ -17,9 +17,8 @@
 | `wally-cinematic-screenplay-writer` | 台词原文 | SPOKEN LINE 与对应时间段，原文不改 |
 | `wally-cinematic-asset-designer` | 人物、场景、道具参考图与外观设定 | REFERENCE |
 | `wally-cinematic-performance-designer` | ACTING TASKS、逐拍表演、说话方式、人物起止状态 | ACTING TASKS、THE SHOT、SPOKEN LINE、REFERENCE |
-| `higgsfield-fight-scene` | 近身打斗分拍与受击反应 | THE SHOT、AUDIO |
 
-- 逐拍表演和打斗分拍由本技能落到具体时间段：可以调整落点，不改变表演或动作含义；时长容纳不下时报告冲突，不自行删减。逐拍表演只在 THE SHOT 出现一次，不在 ACTING TASKS 重复。
+- 逐拍表演由本技能落到具体时间段：可以调整落点，不改变表演或动作含义；时长容纳不下时报告冲突，不自行删减。逐拍表演只在 THE SHOT 出现一次，不在 ACTING TASKS 重复。
 - 没有人物表演产出时，简单表演按[描述粒度](granularity.md)直接写。场景需要复杂的意图设计或对白交锋时，按当前材料写基础表演，并说明可由 `wally-cinematic-performance-designer` 设计 ACTING TASKS。
 - 已有分镜、白模或用户确定的人物调度与摄影决定，组装时保持。分镜已给出的机位、景别与朝向写进对应 SHOT，不在组装时省略。
 

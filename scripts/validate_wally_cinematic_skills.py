@@ -20,7 +20,6 @@ SKILLS = {
     "wally-cinematic-asset-designer": "wally-cinematic-asset-designer@2026-12-03-v3.17-cxx-full-head-layout",
     "wally-cinematic-camera-designer": "wally-cinematic-camera-designer@2026-10-30-v1.5-conditional-flare",
     "wally-cinematic-performance-designer": "wally-cinematic-performance-designer@2026-10-30-v1.0-higgs-acting-fusion",
-    "higgsfield-fight-scene": "higgsfield-fight-scene@2026-10-30-v2.4-project-entry",
     "wally-cinematic-visual-style-extractor": "wally-cinematic-visual-style-extractor@2026-09-14-v1.7-optional-artifacts",
     "wally-cinematic-sound-designer": "wally-cinematic-sound-designer@2026-11-29-v1.0-post-sfx-transition",
 }
@@ -33,7 +32,6 @@ README_VERSIONS = {
     "wally-cinematic-asset-designer": "V3.17",
     "wally-cinematic-camera-designer": "V1.5",
     "wally-cinematic-performance-designer": "V1.0",
-    "higgsfield-fight-scene": "V2.4",
     "wally-cinematic-visual-style-extractor": "V1.7",
     "wally-cinematic-sound-designer": "V1.0",
 }
@@ -52,19 +50,7 @@ SYNCED_COPIES = {
         "wally-cinematic-camera-designer",
         "wally-cinematic-performance-designer",
         "wally-cinematic-asset-designer",
-        "higgsfield-fight-scene",
     ),
-}
-
-FROZEN_HASHES = {
-    "higgsfield-fight-scene/references/source/SKILL.original.md": "411c0598aef0a6407d7a93bcff13ba35889b1233da988343a014d85a5a175a68",
-    "higgsfield-fight-scene/references/source/references/jkd-core.md": "5dcd8385ed6209764038c2fd397619bed12d95fd116b8c001112ad33f839385b",
-    "higgsfield-fight-scene/references/source/references/choreography-patterns.md": "691a49619c6f73263b18dbe3f79f7ed802cd8616574ee8ee26c846e47dd3c084",
-    "higgsfield-fight-scene/references/source/references/moves-catalog.md": "26e9448db75fa4a60802dc3383868c86dd68a7163a7089b44c1a2a3c83bc0075",
-    "higgsfield-fight-scene/references/source/references/techniques.md": "9aeb2b3520220ce5a06ba4b3af88b21b211cf055f4dc4ffcc4b84448d050afa4",
-    "higgsfield-fight-scene/references/source/references/styles/wing-chun.md": "e4b9924d72a20863592ea0b81fc35c5ac9be89e2d583cf03de6c05a4988e5e56",
-    "higgsfield-fight-scene/references/source/references/sources/INDEX.md": "a703fd6d608bbc0ff277cdba3dc3b2104e6793dd0f491a6c69039d2fd0c11b36",
-
 }
 
 IGNORED_NAMES = {".DS_Store", ".git", "__pycache__"}
@@ -96,13 +82,6 @@ TEXT_SUFFIXES = {
 TEXT_FILENAMES = {".gitignore", "LICENSE"}
 MARKDOWN_LINK = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 CODE_MD = re.compile(r"`([^`\n]+\.md(?:#[^`\n]+)?)`")
-
-# Original upstream notes retain an INGEST filename example and a retired source.
-# They are not live Wally dependencies; the wrapper disables INGEST explicitly.
-ARCHIVAL_NON_DEPENDENCIES = {
-    ("higgsfield-fight-scene/references/source/SKILL.original.md", "references/sources/NN-short-name.md"),
-    ("higgsfield-fight-scene/references/source/references/sources/INDEX.md", "10-combat-impact-director.md"),
-}
 
 
 def sha256(path: Path) -> str:
@@ -249,8 +228,6 @@ def check_links(skills: Path, errors: list[str], *, repo_root: Path | None = Non
                 file_part, anchor = (part.strip() for part in raw_stripped.split("#", 1))
             else:
                 file_part, anchor = raw_stripped, ""
-            if (relative.as_posix(), file_part) in ARCHIVAL_NON_DEPENDENCIES:
-                continue
             if any(token in file_part for token in ("<", ">", "*", "[", "]")):
                 continue
             if is_code_md and " " in file_part:
@@ -336,6 +313,8 @@ def check_public_safety(root: Path, errors: list[str], *, skills_only: bool = Fa
     skill_only_tokens = (
         "wally-" + "action-designer",
         "wally-cinematic-" + "action-designer",
+        "higgsfield-" + "fight-scene",
+        "wally-cinematic-" + "fight-scene",
     )
     for path in iter_skill_files(skills_base):
         if path.suffix.lower() not in TEXT_SUFFIXES and path.name not in TEXT_FILENAMES:
@@ -357,34 +336,9 @@ def check_retired_unit_absent(
             fail(errors, f"retired story-unit token remains in path: {relative}")
         if path.suffix.lower() not in TEXT_SUFFIXES and path.name not in TEXT_FILENAMES:
             continue
-        # Frozen third-party video notes use unrelated source-timing vocabulary.
-        # Keep their original bytes; public-safety and source hashes still apply.
-        if relative.startswith("higgsfield-fight-scene/references/source/"):
-            continue
         text = path.read_text(encoding="utf-8", errors="replace")
         if RETIRED_UNIT_FRAGMENT in text.casefold():
             fail(errors, f"retired story-unit token remains in file: {relative}")
-
-
-def check_frozen(skills: Path, errors: list[str]) -> None:
-    for relative, expected in FROZEN_HASHES.items():
-        path = skills / relative
-        if not path.is_file():
-            fail(errors, f"missing frozen surface {relative}")
-        elif sha256(path) != expected:
-            fail(errors, f"frozen surface changed: {relative}")
-    manifest_path = skills / "higgsfield-fight-scene/source-manifest.json"
-    try:
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        expected = manifest["source_files_sha256"]
-    except (OSError, ValueError, KeyError) as exc:
-        fail(errors, f"Fight source manifest is missing or invalid: {exc}")
-        return
-    source_root = skills / "higgsfield-fight-scene/references/source"
-    actual = {path.relative_to(source_root).as_posix(): sha256(path)
-              for path in iter_files(source_root)}
-    if len(expected) != 56 or actual != expected:
-        fail(errors, "Fight source inventory or original bytes differ from the 56-file manifest")
 
 
 def check_module_contracts(skills: Path, errors: list[str]) -> None:
@@ -740,18 +694,9 @@ def check_module_contracts(skills: Path, errors: list[str]) -> None:
         if not (sound_root / "assets/music-transition" / sound_asset).is_file():
             fail(errors, f"Sound designer asset is missing: {sound_asset}")
 
-    fight_root = skills / "higgsfield-fight-scene"
-    fight_entry_path = fight_root / "SKILL.md"
-    if not fight_entry_path.is_file():
-        fail(errors, "higgsfield-fight-scene project entry is missing")
-    else:
-        fight_name, fight_frontmatter = parse_frontmatter(fight_entry_path, errors)
-        if fight_name != "higgsfield-fight-scene" or "Use only when explicitly requested" not in fight_frontmatter:
-            fail(errors, "higgsfield-fight-scene must be an explicit-only entry")
-        fight_policy = (fight_root / "agents/openai.yaml").read_text(encoding="utf-8")
-        if "allow_implicit_invocation: false" not in fight_policy:
-            fail(errors, "higgsfield-fight-scene must disable implicit invocation")
     for retired in (
+        "higgsfield-fight-scene",
+        "wally-cinematic-fight-scene",
         "story-idea-generator",
         "wally-helper",
         "wally-screenplay-writer",
@@ -1027,7 +972,6 @@ def main() -> int:
         check_retired_unit_absent(supplied_root, errors)
     else:
         check_retired_unit_absent(skills, errors, skills_only=True)
-    check_frozen(skills, errors)
     check_module_contracts(skills, errors)
     check_machine_files(skills, errors)
     check_repository_metadata(supplied_root, errors)

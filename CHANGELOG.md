@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-14
+
+- 公开仓库移除第三方近身打斗模块目录及 56 份附属原文，主发布仓库收敛为九项 `wally-cinematic-*` 模块：`wally-cinematic-story-idea-generator`、`wally-cinematic-helper`、`wally-cinematic-screenplay-writer`、`wally-cinematic-storyboard-designer`、`wally-cinematic-asset-designer`、`wally-cinematic-camera-designer`、`wally-cinematic-performance-designer`、`wally-cinematic-visual-style-extractor`、`wally-cinematic-sound-designer`。同步清理跨模块路由、`README.md`、`THIRD_PARTY_NOTICES.md`、校验脚本与合同单测。
+
 ## 2026-12-07
 
 - 全系列统一更名为 `wally-cinematic-skills`，9 项 Wally 技能目录、frontmatter `name`、版本前缀、触发名与跨模块引用统一改为 `wally-cinematic-*`：`wally-cinematic-story-idea-generator`、`wally-cinematic-helper`、`wally-cinematic-screenplay-writer`、`wally-cinematic-storyboard-designer`、`wally-cinematic-asset-designer`、`wally-cinematic-camera-designer`、`wally-cinematic-performance-designer`、`wally-cinematic-visual-style-extractor`、`wally-cinematic-sound-designer`；第三方入口 `higgsfield-fight-scene` 保留原名与 56 份冻结源文件不变，仅更新外层包装引用的下游技能名。同步更新 `README.md`、`THIRD_PARTY_NOTICES.md`、CI workflow（`validate-wally-cinematic-skills`）、校验脚本与合同单测。

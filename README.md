@@ -15,7 +15,6 @@ Wally Cinematic Skills（`wally-cinematic-skills`）是一套面向 AI 视频生
 | `wally-cinematic-asset-designer` | V3.17 | 按当前范围与数量提供可复用图片资产（`Cxx`/`Gxx`/`CSxx`/`Pxx`/`Pxx-state`/`Sxx`）、可选动态角色参考（`Cxx-ref`）与白模造型视觉规范（`WBxx`）；配套 `1600×900` PNG 布局板、`<AssetID>_r<轮次>_v<版本>.<ext>` 归档及 Codex/宿主生图交付人审（按分镜制作 3D 白模预演归 `wally-cinematic-storyboard-designer`）。 |
 | `wally-cinematic-camera-designer` | V1.5 | 设计镜头、时间线、参考绑定、摄影、灯光、成像和声音空间，组装十段完整视频提示词。 |
 | `wally-cinematic-performance-designer` | V1.0 | 设计人物任务、策略、倾听、互动与逐拍表演；按复杂程度分简单、标准和完整三档。 |
-| `higgsfield-fight-scene` | V2.4 | 按需点名的近身打斗入口，保留原作者技能及知识库，分拍交给摄影与成像组装。 |
 | `wally-cinematic-visual-style-extractor` | V1.7 | 检索既有风格并提取有证据的 style layer；普通解释直接回答，结构化任务只读对应模板章节。 |
 | `wally-cinematic-sound-designer` | V1.0 | 按当前画面或时间线设计后期音效点位、选声、编排、试配与同期声错位修复，并附带本地音乐衔接与强弱拍转场渲染脚本。 |
 
@@ -28,18 +27,18 @@ Wally Cinematic Skills（`wally-cinematic-skills`）是一套面向 AI 视频生
 ```bash
 git clone https://github.com/overwa1ch/wally-cinematic-skills.git
 mkdir -p /path/to/repository/.agents/skills
-cp -R wally-cinematic-skills/wally-cinematic-* wally-cinematic-skills/higgsfield-fight-scene /path/to/repository/.agents/skills/
+cp -R wally-cinematic-skills/wally-cinematic-* /path/to/repository/.agents/skills/
 ```
 
 在该 repository 内新建 Codex 任务，让 Codex 只在这个项目作用域发现这些 skills。Wally 不再推荐安装到全局 user skill 目录。
 
-从旧版升级时，移除项目安装目录中旧的 `story-idea-generator/` 与未带 `cinematic` 前缀的 `wally-*` 目录（含历史 `wally-static-asset-designer/`、`wally-action-designer/`、`wally-action-designer-v329/`、`wally-action-designer-v354/`），统一替换为 `wally-cinematic-*` 目录；避免同时保留新旧入口。
+从旧版升级时，移除项目安装目录中旧的 `higgsfield-fight-scene/`、`story-idea-generator/` 与未带 `cinematic` 前缀的 `wally-*` 目录（含历史 `wally-static-asset-designer/`、`wally-action-designer/`、`wally-action-designer-v329/`、`wally-action-designer-v354/`），统一替换为 `wally-cinematic-*` 目录；避免同时保留新旧入口。
 
-动作相关能力统一使用 `$wally-cinematic-camera-designer` 与 `$wally-cinematic-performance-designer` 这套拆分版；需要近身打斗时明确点名 `$higgsfield-fight-scene`。
+动作相关能力统一使用 `$wally-cinematic-camera-designer` 与 `$wally-cinematic-performance-designer` 这套拆分版。
 
 升级已安装的 skill 时完整替换对应目录，清除新版已经移除的资源；项目自行修改过的副本先核对差异。
 
-全部十个入口都采用明确点名调用：只有用户点名对应 skill 并要求使用时才启用，普通故事、分镜、动作、资产、风格或音效请求按常规任务处理。十份入口 `agents/openai.yaml` 均设置 `policy.allow_implicit_invocation: false`，关闭 Codex 的隐式调用；使用 `$wally-cinematic-screenplay-writer` 等完整名称可显式加载对应 skill。
+全部九个入口都采用明确点名调用：只有用户点名对应 skill 并要求使用时才启用，普通故事、分镜、动作、资产、风格或音效请求按常规任务处理。九份入口 `agents/openai.yaml` 均设置 `policy.allow_implicit_invocation: false`，关闭 Codex 的隐式调用；使用 `$wally-cinematic-screenplay-writer` 等完整名称可显式加载对应 skill。
 
 用户明确要求使用 `wally` / `wally-cinematic-helper` 时加载 Helper；点名专业 skill 只启用被点名的 skill。Helper 可推荐专业 skill 并给出可复制的调用请求，由用户明确调用。
 
@@ -57,7 +56,6 @@ cp -R wally-cinematic-skills/wally-cinematic-* wally-cinematic-skills/higgsfield
 - `wally-cinematic-camera-designer` 采用 REFERENCE、FORMAT、STYLE、CAMERA、ACTING TASKS、THE SHOT、SPOKEN LINE、LIGHT、AUDIO、NEGATIVE 十段格式，不适用项省略。每场从 `0.0s` 起算，保留原镜号、机位、景别和朝向，具体动作与摄影执行进入 THE SHOT。`REFERENCE:` 句柄与 `wally-cinematic-asset-designer` 资产编号（`Cxx` / `Cxx-ref` / `Gxx` / `CSxx` / `Pxx` / `Pxx-state` / `Sxx` / `WBxx`）一一对应；场景参考决定空间、材质、陈设与光照特征，机位与构图以提示词为准；默认一个地点一张参考，另一面有戏时才增补。
 - `wally-cinematic-performance-designer` 保留完整动作粒度，融合场景事件、动机、目标、阻碍、策略和反馈。简单、标准、完整三档按任务选择；完整档先交设计说明供用户确认。ACTING TASKS 写意图层，逐拍表演只写入 THE SHOT；台词原文、声音身份与已确认调度保持。
 - 未指定画幅与成像方向时，Camera 与 Asset 的 Sxx 使用 2.39:1 和变形宽银幕 35mm 胶片观感；平台没有该比例时选 21:9。用户指定、项目当前风格、风格参考和已确认稿件优先。视频画面有明亮实际光源时才写轻微横向光条，并明确光源；场景参考图默认不带光条。
-- `higgsfield-fight-scene` 只在用户点名时使用，提供近身接触动作及受击反应。截拳道／咏春套路仅在选定时采用；枪战、追逐和普通推搡由对应专业工具处理。第三方源文件及归属见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 - Camera 和 Shot 只按任务需要选择 capture physics、光学、稳定性、运动动机、剪辑语法、视点、前景、焦点、空间层次与时长预算；这些控制不得覆盖已批准的镜头权威。
 - 原创或改写对白属于 `wally-cinematic-screenplay-writer`；`wally-cinematic-performance-designer` 设计已批准措辞的表演、口型与停顿，`wally-cinematic-camera-designer` 负责时序、声音位置和声学执行。
 - `wally-cinematic-visual-style-extractor` 普通解释直接回答；结构化请求按需选择 Style Lookup、Analysis Card、Three-Stage Brief、Reusable JSON Prompt 或 Transfer Validation。`subject`、`scene`、`camera` 只接受用户已有值或复用占位符；向下游交付时，`wally-cinematic-asset-designer` 在绑定风格参考图时省略风格散文（`Cxx`/`Gxx`/`CSxx` 不设风格字段），`wally-cinematic-camera-designer` 按 `STYLE:`/`LIGHT:`/`THE SHOT:` 拆解。
@@ -74,7 +72,7 @@ cp -R wally-cinematic-skills/wally-cinematic-* wally-cinematic-skills/higgsfield
 
 ## 健康检查
 
-仓库的 `validate-wally-cinematic-skills` GitHub Actions job 会检查全部十项模块（九项 `wally-cinematic-*` 技能及 `higgsfield-fight-scene` 入口）的 frontmatter、引用完整性（含 GFM 锚点与根文档链接）、跨模块合同、公开安全（含本地路径与私有工具绑定扫描）和冻结提示词 hash。也可在本地运行：
+仓库的 `validate-wally-cinematic-skills` GitHub Actions job 会检查全部九项 `wally-cinematic-*` 模块的 frontmatter、引用完整性（含 GFM 锚点与根文档链接）、跨模块合同与公开安全（含本地路径与私有工具绑定扫描）。也可在本地运行：
 
 ```bash
 python scripts/validate_wally_cinematic_skills.py --skills-root .

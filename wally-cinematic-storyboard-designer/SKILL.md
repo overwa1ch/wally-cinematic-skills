@@ -16,7 +16,7 @@ Version: `wally-cinematic-storyboard-designer@2026-10-24-v4.1-on-demand-tools`
 - 保留最新明确或已批准的 `作品定义` 作为上游权威；保留适用的全局风格、灯光、音效、台词、参考绑定和前后衔接，无依据的内容不补写。
 - 已有导演脚本或表演设计可直接作为镜头依据，无需转换格式或重写。
 - 用户审查白模画面与分镜意图，Agent 核对文件、镜号和交付完整性，按用户反馈定向修订。
-- 原创剧本与台词归 `wally-cinematic-screenplay-writer`，图片资产与白模造型视觉规范归 `wally-cinematic-asset-designer`，具体表演归 `wally-cinematic-performance-designer`，近身打斗分拍归 `higgsfield-fight-scene`，摄影灯光、声音与最终视频提示词归 `wally-cinematic-camera-designer`；本 skill 保留并传递已有内容。
+- 原创剧本与台词归 `wally-cinematic-screenplay-writer`，图片资产与白模造型视觉规范归 `wally-cinematic-asset-designer`，具体表演归 `wally-cinematic-performance-designer`，摄影灯光、声音与最终视频提示词归 `wally-cinematic-camera-designer`；本 skill 保留并传递已有内容。
 
 ## 按任务读取
 

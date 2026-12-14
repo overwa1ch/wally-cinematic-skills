@@ -24,7 +24,6 @@ Version: `wally-cinematic-helper@2026-11-29-v4.8-sound-designer`
 - **wally-cinematic-asset-designer**：设计人物、群体、比例、道具、地点等可复用图片资产，可选动态角色参考（Cxx-ref），以及白模视频造型与视觉规范（WBxx）。
 - **wally-cinematic-performance-designer**：设计人物表演，包括人物任务、逐拍表演和对白的说话方式。
 - **wally-cinematic-camera-designer**：设计摄影、成像、灯光和声音空间，绑定参考素材，并把各专业产出组装成最终视频提示词。
-- **higgsfield-fight-scene**：把近身打斗拆成分拍动作与受击反应，只在用户点名时使用。
 - **wally-cinematic-visual-style-extractor**：识别并提取可复用的视觉风格。
 - **wally-cinematic-sound-designer**：为后期视频剪辑和动效设计音效点位、选声试配、同期声错位修复，以及两段配乐衔接和强弱拍转场。
 
@@ -48,7 +47,7 @@ This skill contains no screenplay, storyboard, asset, visual-style, action, perf
 2. Identify the requested result, supplied materials, source scenes or user-defined scope, and known review status. Accept the user's existing format and continue from usable products.
 3. For an overall-process, next-task, test-planning, visual-quality validation, capability, production-experience, or BGM-template request, read [references/workflow-guide.md](references/workflow-guide.md). Expose only the part needed now. When professional work is needed, give the guided handoff below.
 4. For a cross-product compatibility review, read [references/artifact-compatibility.md](references/artifact-compatibility.md). Report evidenced conflicts and route any required professional revision to its owner.
-5. For video-prompt creation, revision, or reference binding, recommend an explicit call to `wally-cinematic-camera-designer` with the supplied materials and intended platform. When the scene needs designed character performance, recommend `wally-cinematic-performance-designer` first; recommend `higgsfield-fight-scene` only for a close-quarters fight the user wants choreographed. The camera designer's output is the deliverable; Helper adds no wrapper or binding schema.
+5. For video-prompt creation, revision, or reference binding, recommend an explicit call to `wally-cinematic-camera-designer` with the supplied materials and intended platform. When the scene needs designed character performance, recommend `wally-cinematic-performance-designer` first. The camera designer's output is the deliverable; Helper adds no wrapper or binding schema.
 
 Use this beginner-facing handoff. Keep it short, fill only relevant fields, and make the copy-ready request usable as written:
 

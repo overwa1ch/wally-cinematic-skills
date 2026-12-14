@@ -420,11 +420,16 @@ class SkillContractTests(unittest.TestCase):
         self.assertIn("NEGATIVE", sxx)
         self.assertIn("color", sxx)
 
-    def test_three_split_action_skills_and_sync_invariants(self) -> None:
-        for split_dir in ("wally-cinematic-camera-designer", "wally-cinematic-performance-designer", "higgsfield-fight-scene"):
+    def test_two_split_action_skills_and_sync_invariants(self) -> None:
+        for split_dir in ("wally-cinematic-camera-designer", "wally-cinematic-performance-designer"):
             self.assertTrue((REPO / split_dir).is_dir(), split_dir)
-        self.assertFalse((REPO / ("wally-" + "action-designer")).exists())
-        self.assertFalse((REPO / ("wally-cinematic-" + "action-designer")).exists())
+        for retired_dir in (
+            "wally-" + "action-designer",
+            "wally-cinematic-" + "action-designer",
+            "higgsfield-" + "fight-scene",
+            "wally-cinematic-" + "fight-scene",
+        ):
+            self.assertFalse((REPO / retired_dir).exists(), retired_dir)
 
         camera_skill = self.read("wally-cinematic-camera-designer/SKILL.md")
         for token in ("作品定义", "wally-cinematic-storyboard-designer", "wally-cinematic-sound-designer", "白模预演视频"):
@@ -449,11 +454,6 @@ class SkillContractTests(unittest.TestCase):
         for deprecated in ("MEGA-REAL", "NOBODY can tell", "colour negative", "不写汗液、汗湿描写"):
             self.assertNotIn(deprecated, contract)
 
-        fight_skill = self.read("higgsfield-fight-scene/SKILL.md")
-        self.assertIn("higgsfield-fight-scene@2026-10-30-v2.4-project-entry", fight_skill)
-        manifest = json.loads(self.read("higgsfield-fight-scene/source-manifest.json"))
-        self.assertEqual(len(manifest["source_files_sha256"]), 56)
-
         synced_groups = {
             "references/granularity.md": ("wally-cinematic-camera-designer", "wally-cinematic-performance-designer"),
             "references/spoken-line.md": ("wally-cinematic-camera-designer", "wally-cinematic-performance-designer"),
@@ -461,7 +461,6 @@ class SkillContractTests(unittest.TestCase):
                 "wally-cinematic-camera-designer",
                 "wally-cinematic-performance-designer",
                 "wally-cinematic-asset-designer",
-                "higgsfield-fight-scene",
             ),
         }
         for rel, owners in synced_groups.items():
@@ -486,7 +485,6 @@ class SkillContractTests(unittest.TestCase):
         for present in (
             "wally-cinematic-camera-designer",
             "wally-cinematic-performance-designer",
-            "higgsfield-fight-scene",
             "wally-cinematic-sound-designer",
             "THE SHOT:",
         ):
@@ -494,6 +492,8 @@ class SkillContractTests(unittest.TestCase):
         for forbidden_vs in (
             "wally-" + "action-designer",
             "wally-cinematic-" + "action-designer",
+            "higgsfield-" + "fight-scene",
+            "wally-cinematic-" + "fight-scene",
             "HYPER-REAL CAPTURE",
             "Director-General Hub",
         ):
@@ -600,7 +600,7 @@ class SkillContractTests(unittest.TestCase):
             check=False,
         )
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertIn("PASS: 10 wally-cinematic-skills healthy", proc.stdout)
+        self.assertIn("PASS: 9 wally-cinematic-skills healthy", proc.stdout)
 
 
 if __name__ == "__main__":
