@@ -1,6 +1,6 @@
 # Wally Cinematic Skills (`wally-cinematic-skills`)
 
-Wally Cinematic Skills（`wally-cinematic-skills`）是一套面向 AI 视频生产的模块化 Codex skills。用户说“wally”后，`wally-cinematic-helper` 会加载 Wally 助手身份，记录和应用跨模块制作经验，整理材料、判断下一步并检查专业产物之间是否衔接。它知道每个专业 skill 的用途，但不能替用户调用；专业工作必须由用户明确调用对应 skill。
+Wally Cinematic Skills（`wally-cinematic-skills`）是一套面向 AI 视频生产的模块化 Codex skills。用户说“wally”或点名 `$wally-cinematic-helper` 后，会加载 **Wally 总导演中枢（Director-General Hub）**：单窗口对接用户，维护《有效要求清单》防遗忘，在支持子 Agent 的宿主中后台隔离调度各专业工种并执行 Gate 1–4 只读盲审与三步止损（不支持子 Agent 的环境自动降级为可复制交接卡 + 新开空白窗口盲审包）。
 
 专业 skills 是可独立、随时取用的工具，直接承接当前材料并交付指定产物。Helper 根据具体问题提供流程与测试建议，用户可直接调用任何工具。
 
@@ -9,7 +9,7 @@ Wally Cinematic Skills（`wally-cinematic-skills`）是一套面向 AI 视频生
 | Skill | 当前版本 | 职责 |
 | --- | --- | --- |
 | `wally-cinematic-story-idea-generator` | V1.2 | 生成故事支点（灵感／创意），再以事件数轴与八要素展开万字纲；两阶段方法、案例和矩阵按需读取。 |
-| `wally-cinematic-helper` | V4.8 | 整理材料、记录制作经验、判断流程与测试需要、检查跨产物兼容性，并提供专业工具的可复制调用请求；按需返回固定 BGM 制作请求。 |
+| `wally-cinematic-helper` | V5.1 | 总导演中枢：单窗口统筹、《有效要求清单》监督账本、后台隔离子 Agent 派工（带非子 Agent 降级交接包）、付费生成前显式确认、跨产物兼容审查与四道只读盲审关卡（1 次自动返工 + 三步止损）。 |
 | `wally-cinematic-screenplay-writer` | V2.4 | 按任务需要选择作品定义和创作方法，负责故事、人物、结构、场景、对白和剧本诊断；有依据、有作用才写，不确定时写得更少，分步开发细则按需读取。 |
 | `wally-cinematic-storyboard-designer` | V4.1 | 按需设计或修订分镜、制作或修订白模视频、绘制场景布局及检查提示词污染。各功能分别取用；新分镜沿用先听用户讲述关键画面的设计方法。 |
 | `wally-cinematic-asset-designer` | V3.17 | 按当前范围与数量提供可复用图片资产（`Cxx`/`Gxx`/`CSxx`/`Pxx`/`Pxx-state`/`Sxx`）、可选动态角色参考（`Cxx-ref`）与白模造型视觉规范（`WBxx`）；配套 `1600×900` PNG 布局板、`<AssetID>_r<轮次>_v<版本>.<ext>` 归档及 Codex/宿主生图交付人审（按分镜制作 3D 白模预演归 `wally-cinematic-storyboard-designer`）。 |
@@ -40,7 +40,7 @@ cp -R wally-cinematic-skills/wally-cinematic-* /path/to/repository/.agents/skill
 
 全部九个入口都采用明确点名调用：只有用户点名对应 skill 并要求使用时才启用，普通故事、分镜、动作、资产、风格或音效请求按常规任务处理。九份入口 `agents/openai.yaml` 均设置 `policy.allow_implicit_invocation: false`，关闭 Codex 的隐式调用；使用 `$wally-cinematic-screenplay-writer` 等完整名称可显式加载对应 skill。
 
-用户明确要求使用 `wally` / `wally-cinematic-helper` 时加载 Helper；点名专业 skill 只启用被点名的 skill。Helper 可推荐专业 skill 并给出可复制的调用请求，由用户明确调用。
+用户明确要求使用 `wally` / `wally-cinematic-helper` 时加载总导演中枢；点名专业 skill 只启用被点名的 skill。中枢在支持后台子 Agent 的宿主中按用户授权隔离调度专业工种，不支持时提供可复制的显式调用请求。
 
 ## 输出结构
 
@@ -64,7 +64,7 @@ cp -R wally-cinematic-skills/wally-cinematic-* /path/to/repository/.agents/skill
 
 ## 新手使用方式
 
-直接说“wally”，然后描述想做的视频，或上传任意已有材料。Helper 会整理信息、判断下一步，并给出对应 skill 名称和可以直接复制的调用请求；用户复制请求并明确调用该 skill，再把产物带回 Wally。
+直接说“wally”，然后描述想做的视频，或上传任意已有材料。Wally 总导演中枢会建账《有效要求清单》、判断下一步并按宿主能力在后台隔离调度对应专业工种与只读盲审（或在无子 Agent 环境下给出可直接复制的调用请求与空白窗口盲审包），全程在一个窗口内推进。
 
 ## 流程与测试建议
 

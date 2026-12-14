@@ -332,8 +332,11 @@ class SkillContractTests(unittest.TestCase):
     def test_helper_routes_storyboard_revisions_to_the_storyboard_specialist(self) -> None:
         helper = self.read("wally-cinematic-helper/SKILL.md")
         workflow = self.read("wally-cinematic-helper/references/workflow-guide.md")
+        gates = self.read("wally-cinematic-helper/references/blind-review-gates.md")
+        ledger = self.read("wally-cinematic-helper/references/requirements-ledger.md")
+        fallback = self.read("wally-cinematic-helper/references/fallback-advisor-mode.md")
         self.assertIn(
-            "wally-cinematic-helper@2026-11-29-v4.8-sound-designer",
+            "wally-cinematic-helper@2026-12-14-v5.1-director-hub",
             helper,
         )
         self.assertIn(
@@ -349,6 +352,11 @@ class SkillContractTests(unittest.TestCase):
             helper,
         )
         self.assertNotIn("integrate every named shot-design revision", workflow)
+        for token in ("Gate 1", "Gate 2", "Gate 3", "Gate 4", "裁坏帧", "后期修", "改稿重拍且保留旧版"):
+            self.assertIn(token, gates)
+        self.assertIn("《有效要求清单》", ledger)
+        self.assertIn("Fallback Advisor Mode", fallback)
+        self.assertFalse((REPO / "wally-cinematic-helper/references/sync-provenance.md").exists())
 
     def test_prop_state_contract(self) -> None:
         state = self.read("wally-cinematic-asset-designer/types/pxx-state.md")

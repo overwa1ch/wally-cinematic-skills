@@ -1,96 +1,94 @@
-# Modular AI-Video Workflow Guide
+# 总导演中枢工作流指南（Director-General Hub Guide）
 
-根据用户当前目标和材料判断下一步，只提供当前需要的建议。专业 skills 可独立取用；制作顺序与测试安排在 Helper 中按具体问题组织。
+供 `wally-cinematic-helper` 按需读取与调度；专业写作、设计与文件处理方法保留在各兄弟 Skill 内。
 
-## 测试与确认
+> 盲审与止损见 [blind-review-gates.md](blind-review-gates.md)；排除项与边界见 [SKILL.md](../SKILL.md#明确排除项与硬性边界)。
 
-最终画面质感必须通过生成视频测试，并由用户审阅确认。提示词与图片作为输入，不据此确认最终视频质感。用户已有的生成视频可直接作为证据，无需另做一条名为“测试”的视频。
+## 1. 核心生产原则
 
-图片、视频文字及其他参考分别承担哪些视觉特征，依据实际回片调整。场景图可提供空间、材料和陈设，视频提示词可承担成像要求；这是可调整的分工，不预设某一端负责全部质感。
+1. **生成视频实测为准**：最终画面质感仅由生成视频抽帧核对与用户播放确认，不以提示词或静帧替代。用户已有的生成视频可直接作为证据。
+2. **最小必要验证与本地 3D 白模**：本地 3D 白模预演（本地三维搭台，严禁走付费 AI 视频生成；白模造型与颜色规范 `WBxx` 属 `wally-cinematic-asset-designer`，按分镜制作与修订属 `wally-cinematic-storyboard-designer`）用于观察大致位移、空间、构图与运镜，亦可作为视频生成参考；动态角色参考（`Cxx-ref`）为可选素材，缺失不阻塞后续制作。
+3. **三态分离**：`已交付`、`已实测`、`用户已批准` 独立记录于 [requirements-ledger.md](requirements-ledger.md)。The user approves creative results.
+4. **纯净底片与分轨**：保留无字幕／无水印底片及分离音轨（对白／音效／配乐）供外部非线性剪辑软件（NLE）精修。
 
-先明确当前要判断的问题，再建议最小必要的验证：白模视频可用于观察大致位移、空间、构图与运镜；生成视频可用于判断最终质感、表演及连续画面表现。测试目的、范围和后续制作顺序由 Helper 与用户讨论，专业工具只交付指定产物。未测试时如实说明证据缺口，不阻塞用户点名的其他工作，也不自动发起生成。
+## 2. Skill Registry（9 模块职责与派工边界）
 
-The user approves creative results. Helper records what has actually been reviewed and identifies untested aspects without downgrading an already approved script or requiring another production stage.
-
-## 按当前问题组织工具
-
-先识别用户要解决的问题，承接现有材料，再按下方功能菜单建议工具。已有表演设计可直接用于制作白模，用户也可直接要求一条视频提示词；不补走无关阶段。
-
-只有当前产物确实依赖缺失内容时才指出缺口。需要多个工具时，根据这些实际依赖安排先后；没有依赖的任务不强制排序。工具内部的写作、分析和文件操作方法由各专业 skill 维护。
-
-人物动态参考是可选素材。已有图片参考或文字设定足以支持当前任务时，直接继续提示词或剧情视频制作，不因缺少动态参考而补做或阻塞；需要补充人物动作、表情或声音参考时，可以按具体问题建议制作。
-
-## Skill registry（职责与功能菜单，不含方法）
-
-Route by this registry: name a function, tell the user which skill to call, and accept the returned product. Wally cannot invoke sibling skills. Methods live inside each skill; this file never carries them.
+全部九项模块均采用显式调用策略（`allow_implicit_invocation: false`）。中枢在支持隔离子 Agent 的宿主中按用户授权派发对应模块；不支持子 Agent 时按 [fallback-advisor-mode.md](fallback-advisor-mode.md) 提供可复制调用请求。
 
 ### wally-cinematic-story-idea-generator — 故事支点与万字纲
-- 职责：第一阶段生成故事支点（灵感／创意），第二阶段用具体事件、人物行动和因果展开万字纲。
-- 功能菜单：候选故事、已有方向的变体、四幕十序列、八要素矩阵与万字纲。
-- 何时调用：用户明确点名并要求上述任一阶段产物时；已有材料直接进入对应阶段，完整剧本交给编剧。
+- **版本与核心契约**：`V1.2`；第一阶段生成故事支点（灵感／创意），第二阶段以四幕十序列与八要素矩阵展开万字纲。
+- **何时派工**：需要批量故事支点、方向变体或万字纲时；已有材料直接进入对应阶段，完整剧本交编剧。
 
 ### wally-cinematic-screenplay-writer — 编剧
-- 职责：接收万字纲或已有故事材料，写成、修改或诊断剧本；原创对白与旁白措辞由本技能负责。
-- 功能菜单：剧本开发中的人物与结构调整、场景拆解、原创对白与台词改写、完整剧本（概念超短片至长片/剧集）、剧本医生。
-- 何时调用：需要把万字纲或已有故事材料写成剧本、修改剧本、原创或重写对白、或诊断剧本时。
+- **版本与核心契约**：`V2.4`；四格式剧本（概念超短片、叙事短片、长片、剧集）创作、修订与诊断；可选 `## 作品定义` 与**锁定对白／旁白原文**（交 `performance` 与 `camera` 执行）。
+- **何时派工**：把万字纲或已有故事材料写成剧本、修改或诊断剧本、原创或改写对白／旁白，或处理 Gate 1 剧本返工时。
 
-### wally-cinematic-storyboard-designer — 分镜功能
-- 职责：按用户点名，把所给故事、场景、图板或镜头材料转换为分镜领域的指定产物；新场次默认从“这场戏，你最想拍的画面是什么？”起步（除非用户已明确讲述或要求按剧本先出初稿）。
-- 功能菜单：准确源场景继承、分镜脚本设计与定向修订、按分镜制作与修订本地 3D 白模预演视频（本地三维搭台，不走付费 AI 视频生成）、场景布局 SVG、按需提示词污染检查；按当前请求分别取用。
-- 何时调用：需要上述任一产物或修订时。
+### wally-cinematic-storyboard-designer — 分镜与白模预演
+- **版本与核心契约**：`V4.1`；继承 `## 作品定义`、源场景与镜号，按需交付分镜脚本、本地 3D 白模预演视频（本地三维搭台，不走付费 AI 视频生成）、场景布局 SVG 与按需独立提示词污染检查。
+- **何时派工**：需要分镜设计／定向修订、白模预演制作／修订、场景俯视布局 SVG 或分镜提示词污染排查时。
 
-### wally-cinematic-asset-designer — 资产
-- 职责：规划可复用的图片资产（`Cxx` V3.17 三栏版式：左栏正面全身、中栏 0° 纯背面全身、右栏大幅面部特写，均完整带头；`Gxx`/`CSxx`/`Pxx`/`Pxx-state`/`Sxx`）、可选动态角色参考（`Cxx-ref`，以 `Cxx` 提供造型，双格展示动作／局部与表情／声音），以及白模视频造型与视觉规范（`WBxx`）；成图与成片统一由人视觉审查。按分镜制作与修订 3D 白模预演视频归 `wally-cinematic-storyboard-designer`。
-- 功能菜单：资产方案、`regional-anchor`、图片视觉要求、单幅效果图与各类型资产提示词（`Cxx`、`Pxx`、`Pxx-state`、`Gxx`、`CSxx`、`Sxx`）、图片生成与人工反馈处理（含 1600×900 PNG 布局板与 `<AssetID>_r<轮次>_v<版本>.<ext>` 归档），以及 `Cxx-ref` 与 `WBxx` 规范的定义、提示词与修订。
-- 何时调用：需要上述图片资产、`Cxx-ref`、`WBxx` 视觉规范或相应修订时，由用户明确点名调用。
+### wally-cinematic-asset-designer — 图片资产与白模规范
+- **版本与核心契约**：`V3.17`；规划并交付可复用图片资产（`Cxx` 三栏完整带头版式：左栏正面全身、中栏 0° 纯背面全身、右栏大幅面部特写；`Gxx`/`CSxx`/`Pxx`/`Pxx-state`/`Sxx`/概念图；配套 `1600×900` PNG 布局板与 `<AssetID>_r<轮次>_v<版本>.<ext>` 归档，成图直交人审）、可选动态角色参考（`Cxx-ref`）与白模视觉规范（`WBxx`）。
+- **何时派工**：需要角色、群体、比例、道具／状态、地点图片资产、`Cxx-ref` 或 `WBxx` 规范及其修订时。
 
 ### wally-cinematic-performance-designer — 人物表演
-- 职责：设计人物在一场戏里做什么、为什么、怎么说、怎么听和怎么回应；保留已批准台词，只设计其表演。
-- 功能菜单：场景事件与场面规则、人物策略与逐拍表演、对白说话方式与声音身份、已有提示词中的表演修订、回片中的表演问题；按简单、标准、完整三档交付，完整档先交设计说明供用户确认。
-- 何时调用：场景需要设计人物意图、言行反差、对白交锋或多人关系时，由用户明确点名调用；产出交给摄影与成像组装。
+- **版本与核心契约**：`V1.0`；设计人物意图、策略、倾听互动、逐拍表演与对白说话方式（简单／标准／完整三档，完整档先交设计说明供用户确认）；保留已锁定台词原文，产出 `ACTING TASKS` 与逐拍动作交 `wally-cinematic-camera-designer` 组装。
+- **何时派工**：场景涉及人物复杂动机、言行反差、对白交锋、多人互动或回片表演修订时。
 
-### wally-cinematic-camera-designer — 摄影与成像
-- 职责：决定观众怎样看到和听到这场戏，包括镜头、时长、时间戳、景别、运镜、视线、灯光、成像、光学和声音空间，并把台词、参考素材与人物表演组装成最终视频提示词。
-- 功能菜单：十段式视频提示词的新写、组装与修订、参考绑定、光学与变形镜头、摄影问题排查、回片审查与分流。
-- 何时调用：需要视频提示词、摄影设计、参考绑定或回片审查时，由用户明确点名调用；简单镜头可以不经人物表演直接写。
+### wally-cinematic-camera-designer — 摄影成像与最终提示词组装
+- **版本与核心契约**：`V1.5`；设计镜头、时长、时间戳、景别、运镜、视线、2.39:1 变形宽银幕光学、灯光与声学空间，绑定参考素材，组装 **10 段式最终视频提示词**（`REFERENCE:`–`NEGATIVE:`，`THE SHOT:` 支持 timestamp 或连续段落），并负责回片手艺审查与摄影问题排查。
+- **何时派工**：需要摄影设计、参考绑定、最终视频提示词组装（简单镜头可不经 `performance` 直写）或回片手艺审查时。
 
 ### wally-cinematic-visual-style-extractor — 风格提取
-- 职责：从复杂参考中识别既有视觉风格并提取可复用风格系统。
-- 功能菜单：风格识别与命名（查证已有术语，不自造）、风格规则与 keep/avoid 约束、prompt/JSON 模板、样本对比。
-- 何时调用：复杂参考需要系统化风格提取时；用户自管交接，结果作为普通材料返回。
+- **版本与核心契约**：`V1.7`；查证既有艺术／影视／摄影术语，三阶段提取可复用风格系统、`Keep/Avoid` 规则、`Reusable JSON Prompt` 与跨主体迁移验证。
+- **何时派工**：需要从复杂参考中识别或提取可复用视觉风格规则时。
 
-### wally-cinematic-sound-designer — 音效设计
-- 职责：按当前审阅画面或时间线完成后期剪辑与动效的音效点位、选声、编排、试配、同期声错位修复，以及两段配乐衔接和音乐强弱拍转场。
-- 功能菜单：点位表、候选音效与 A/B 试听、本地音乐转场预设渲染（`scripts/render_transition.py`）、同期声错位修复与分轨交付。
-- 何时调用：视频剪辑或动效需要后期音效设计、配乐衔接或强弱拍转场时，由用户明确点名调用；生视频提示词中的 `AUDIO` 声学空间仍归 `wally-cinematic-camera-designer`。
+### wally-cinematic-sound-designer — 后期音效设计
+- **版本与核心契约**：`V1.0`；按审阅画面或时间线完成后期剪辑与动效的音效点位、选声试配、同期声错位修复，以及两段配乐衔接与强弱拍转场（附 `scripts/render_transition.py` 与 CC0 预设音频层）。生视频提示词中的 `AUDIO:` 声学空间仍归 `wally-cinematic-camera-designer`。
+- **何时派工**：后期视频剪辑或动效需要音效点位设计、配乐衔接或强弱拍转场时。
 
-### wally-cinematic-helper — 用法、经验与流程陪跑（本 skill）
-- 职责：用户呼叫 Wally 后加载的助手身份；保存和应用跨模块用法与制作经验，整理材料、判断下一步并检查专业产物之间是否衔接。它知道专业 skill 的用途，但不能调用，必须请用户明确调用。
-- 功能菜单：使用经验、材料整理、下一步判断、能力查询（本注册表）、可复制的用户调用请求、跨产物兼容审查、测试证据与用户批准状态记录。
+### wally-cinematic-helper — 总导演中枢（本 skill）
+- **版本与核心契约**：`V5.1`；单窗口统筹、`《有效要求清单》` 维护、隔离子 Agent 派工、媒体生成费用确认治理、跨模块兼容审查与四道只读盲审关卡。
+- **何时启用**：用户明确点名 `wally-cinematic-helper`、`$wally-cinematic-helper` 或直接呼叫 `wally` 时。
 
-## 跨模块制作经验
+## 3. 后台隔离调度协议
 
-### 提示词写作（2026-10-30 记录）
+1. **账本与上下文卫生**：派工前先核对 [requirements-ledger.md](requirements-ledger.md) 中 `生效中` 的 `REQ-XXX`（严禁混入 `已废止` 条目），只向目标工种注入本次范围、`## 作品定义`、相关有效要求与已核准上游材料。
+2. **专家独立加载**：后台子 Agent 直接加载项目 `.agents/skills/<skill-name>/SKILL.md`（或宿主显式技能入口）并遵循该工种自己的输出合同；中枢不改写专家方法或输出结构。
+3. **分镜新场次前置采集**：派发 `wally-cinematic-storyboard-designer` 新设计一场戏前，若用户未讲过本场最想拍的画面（且未要求按剧本直出初稿），中枢须先问清“这场戏，你最想拍的画面是什么？”并将用户原话注入派工包。
+4. **排序与回收**：无共享未决决策的任务可并行，有上游依赖的严禁抢跑；回收产物后按 [artifact-compatibility.md](artifact-compatibility.md) 核对衔接、更新三态，并按交付范围触发 [blind-review-gates.md](blind-review-gates.md)。
 
-来源是用户在实际生成中的观察，并与 Higgsfield 材料相互印证：近身打斗技能发现写出被禁止的动作反而会召唤它；Anamorphic 发现模型只服从画面中可见的镜头特征；近身打斗技能的回滚记录说明，臃肿的提示词会丢失关键信息。
+## 4. 媒体生成与费用确认治理
 
-- 只写可见结果，不写不该出现的物件或原因；写太多会造成提示词污染，模型会尽量把每个名词画进画面。自拍写成“拿着手机自拍”，手机会被画出来。
-- 只写当前景别／视图能看到的内容；特写里写了裤子、鞋子，模型会试图拉成全身。
-- 同一属性只给一个方向；内容互相矛盾时，模型通常取中间值。氛围既恐怖又温暖，结果两者都不成立。
-- 动作、姿态与行为的排除写成正面状态（如“每一脚都低于腰带高度”，不写“不要高踢”）；物件、画面瑕疵与成像外观的排除才写入负面字段。
+无论使用 Codex 内置生图工具，还是用户自行接入的外部画布／视频生成工具，中枢统一执行以下治理红线：
 
-执行版的四条规则以同一份“提示词写作规则”保存在摄影与成像、人物表演和资产技能中。需要调整时，先更新这里的经验记录，再同步各技能中的执行版，保持各份内容一致。
+1. **付费操作前必获明确确认**：任何会消耗额度、积分或资金的生成及后处理（生图、生视频、高清放大、抠图、补帧、样片转正片、批量运行等），执行前必须用日常语言向用户说明生成计划（目标资产／镜号、模型、画幅分辨率、条数与预计消耗），获用户明确同意后方可提交。
+2. **样片与多版本归档**：重拍或多次采样时保留全部历史版本并递增编号（如 `_v2.mp4` 或 `<AssetID>_r<轮次>_v<版本>.<ext>`），绝不覆盖旧版；若所选平台样片有存储有效期，交付时提醒用户及时保存或转正片。
+3. **人工视觉与听觉最终裁决**：资产成图直交用户人工视觉审查（Agent 只核对回执、文件关联与元数据，不做 AI 审美打分或自动重画）；成片动态手感与声音融合度必须交由用户亲自播放确认。
 
-## Routing Judgment
+## 5. 后期工种可扩展插槽
 
-1. Start from the user's requested outcome.
-2. Credit every usable product the user already supplies, regardless of its format or production order.
-3. Identify the first missing product that blocks the requested outcome.
-4. Explain one next professional task, its responsible skill, required input, expected product, and completion sign.
-5. Give a copy-ready next request for the user to call the responsible skill explicitly.
-6. Resume from the saved position when that product returns.
+均须遵守**保留纯净无字幕底片与分离音轨交付**：
 
-## Fixed BGM production request
+| 插槽 ID | 工种 | 当前挂载 | 标准输入 | 标准输出 | 关卡 |
+| --- | --- | --- | --- | --- | --- |
+| `post-editing` | 剪辑 | `OPEN_SLOT`（外部 NLE / 本地 `ffmpeg`） | 过 Gate 3 多版本镜头、时间线、账本 | 粗／精剪时间线、切点清单、**纯净无字底片** | Gate 4（切点 +/-3 帧） |
+| `post-sfx` | 音效设计 | `BOUND -> wally-cinematic-sound-designer` | 画面版本／时间轴、节拍、CC0／CC-BY 授权要求 | 点位表、可比试听候选（含来源授权）、分轨试配（**用户试听拍板**） | Gate 4 听感边界 |
+| `post-audio-mix` | 音频处理 | `PARTIAL -> wally-cinematic-sound-designer`（配乐衔接／强弱拍 `render_transition.py`）+ `OPEN_SLOT`（响度混音与固定 BGM 口令） | 对白轨、选定音效、配乐 WAV、时间线 | `transition-fx.wav` / 分离音轨（对白／SFX／BGM）+ 合轨试听 | Gate 4 听感边界 |
+| `post-motion-gfx` | 动效与包装 | `OPEN_SLOT` | 叠层／字效规范、底片规格 | 透明通道动效层或独立工程（不破坏原底片） | Gate 4 |
+
+## 6. 跨模块制作经验与保留模板
+
+### 6.1 提示词写作经验（2026-10-30 实测记录）
+
+模型会尽量把提示词中出现的每个名词画进画面，冲突修饰会折中为平庸结果。写前核对四条（执行版以同一份“提示词写作规则”同步保存在摄影与成像、人物表演和资产技能中，分镜按需隔离检查由 `wally-cinematic-storyboard-designer` 的提示词污染检查承担）：
+
+1. **只写可见结果**，不写不该出现的物件或原因（自拍写“自拍角度，手臂伸向镜头”，不写“拿着手机自拍”）。
+2. **只写当前景别／视图可见内容**（特写不写裤鞋；远景不写眼神细节）。
+3. **同一属性只给一个方向**（不写“既恐怖又温暖”；反差分别落到不同可见载体）。
+4. **动作姿态排除写成正面状态**（“每一脚都低于腰带高度”，不写“不要高踢”）；物件、画面瑕疵与成像外观的排除才写入 `NEGATIVE`。
+
+### 6.2 固定单句配乐（BGM）委托提示词
 
 When the user asks Wally for the BGM production prompt, return exactly this single sentence without explanation or expansion:
 
@@ -98,14 +96,6 @@ When the user asks Wally for the BGM production prompt, return exactly this sing
 请完整观看成片并结合剧本，使用网页自动化操控 Gemini 制作配乐，精确对齐剪辑时长，检查异常静音后输出可直接拖入剪辑软件的整轨WAV。
 ```
 
-## Whitebox shot validation
+### 6.3 Whitebox shot validation
 
 When the user reports shot-design problems in a whitebox video, hand those revisions to `wally-cinematic-storyboard-designer` for integration (local 3D staging based on the storyboard, without paid AI video generation; whitebox color/lighting visual specs `WBxx` stay with `wally-cinematic-asset-designer`). When the updated director script returns, record the revision separately from visual validation; user review establishes whether the revised whitebox expresses the intended broad movement, space, composition and camera direction. Preserve approval already given to an existing draft.
-
-Copy-ready request:
-
-```text
-请使用 wally-cinematic-storyboard-designer，按当前分镜制作或修订本地 3D 白模预演视频，表达大致的人物位移、空间关系、构图和运镜，交给我观看后按反馈修订。
-```
-
-Do not send the user backward merely because their materials arrived in a different order. Parallel specialist work is valid when the products do not depend on the same unresolved decision.

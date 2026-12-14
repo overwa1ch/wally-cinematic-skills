@@ -14,7 +14,7 @@ import xml.etree.ElementTree as ET
 
 SKILLS = {
     "wally-cinematic-story-idea-generator": "wally-cinematic-story-idea-generator@2026-09-19-v1.2-four-act-ten-sequences",
-    "wally-cinematic-helper": "wally-cinematic-helper@2026-11-29-v4.8-sound-designer",
+    "wally-cinematic-helper": "wally-cinematic-helper@2026-12-14-v5.1-director-hub",
     "wally-cinematic-screenplay-writer": "wally-cinematic-screenplay-writer@2026-10-30-v2.4-performance-camera-handoff",
     "wally-cinematic-storyboard-designer": "wally-cinematic-storyboard-designer@2026-10-24-v4.1-on-demand-tools",
     "wally-cinematic-asset-designer": "wally-cinematic-asset-designer@2026-12-03-v3.17-cxx-full-head-layout",
@@ -26,7 +26,7 @@ SKILLS = {
 
 README_VERSIONS = {
     "wally-cinematic-story-idea-generator": "V1.2",
-    "wally-cinematic-helper": "V4.8",
+    "wally-cinematic-helper": "V5.1",
     "wally-cinematic-screenplay-writer": "V2.4",
     "wally-cinematic-storyboard-designer": "V4.1",
     "wally-cinematic-asset-designer": "V3.17",
@@ -342,8 +342,20 @@ def check_retired_unit_absent(
 
 
 def check_module_contracts(skills: Path, errors: list[str]) -> None:
-    helper = (skills / "wally-cinematic-helper/SKILL.md").read_text(encoding="utf-8")
-    helper_workflow = (skills / "wally-cinematic-helper/references/workflow-guide.md").read_text(encoding="utf-8")
+    helper_root = skills / "wally-cinematic-helper"
+    helper = (helper_root / "SKILL.md").read_text(encoding="utf-8")
+    helper_workflow = (helper_root / "references/workflow-guide.md").read_text(encoding="utf-8")
+    for ref_name in (
+        "workflow-guide.md",
+        "requirements-ledger.md",
+        "blind-review-gates.md",
+        "artifact-compatibility.md",
+        "fallback-advisor-mode.md",
+    ):
+        if f"references/{ref_name}" not in helper or not (helper_root / "references" / ref_name).is_file():
+            fail(errors, f"Helper V5.1 reference is missing or undiscoverable: {ref_name}")
+    if (helper_root / "references/sync-provenance.md").exists():
+        fail(errors, "Helper V5.1 must not include private sync-provenance.md in public repo")
     if "hand those revisions to `wally-cinematic-storyboard-designer` for integration" not in helper_workflow:
         fail(errors, "Helper does not hand whitebox-exposed shot revisions to Storyboard Designer")
     if "When the updated director script returns" not in helper_workflow:
@@ -352,6 +364,13 @@ def check_module_contracts(skills: Path, errors: list[str]) -> None:
         fail(errors, "Helper specialist-product boundary is missing")
     if "integrate every named shot-design revision" in helper_workflow:
         fail(errors, "Helper still claims specialist shot-design revision work")
+    gates_text = (helper_root / "references/blind-review-gates.md").read_text(encoding="utf-8")
+    for gate_token in ("Gate 1", "Gate 2", "Gate 3", "Gate 4", "裁坏帧", "后期修", "改稿重拍且保留旧版"):
+        if gate_token not in gates_text:
+            fail(errors, f"Helper V5.1 blind-review gates missing: {gate_token}")
+    ledger_text = (helper_root / "references/requirements-ledger.md").read_text(encoding="utf-8")
+    if "《有效要求清单》" not in ledger_text or "REQ-001" not in ledger_text:
+        fail(errors, "Helper V5.1 requirements ledger contract is missing")
     screenplay_root = skills / "wally-cinematic-screenplay-writer"
     screenplay = (screenplay_root / "SKILL.md").read_text(encoding="utf-8")
     development_path = screenplay_root / "references/development-workflow.md"

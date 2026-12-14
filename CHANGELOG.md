@@ -2,6 +2,7 @@
 
 ## 2026-12-14
 
+- `wally-cinematic-helper` 升级为脱敏版 `V5.1` 总导演中枢（`wally-cinematic-helper@2026-12-14-v5.1-director-hub`）：同步单窗口统筹、`《有效要求清单》` 监督账本（`references/requirements-ledger.md`）、后台隔离子 Agent 调度协议、四道外部只读盲审关卡与 1 次自动返工及三步止损（`references/blind-review-gates.md`）、跨模块兼容核对（`references/artifact-compatibility.md`）、通用付费生成前显式确认治理（`references/workflow-guide.md`）以及非子 Agent 环境降级兼容模式（`references/fallback-advisor-mode.md`），零私有 CLI 与零本地路径绑定。
 - 公开仓库移除第三方近身打斗模块目录及 56 份附属原文，主发布仓库收敛为九项 `wally-cinematic-*` 模块：`wally-cinematic-story-idea-generator`、`wally-cinematic-helper`、`wally-cinematic-screenplay-writer`、`wally-cinematic-storyboard-designer`、`wally-cinematic-asset-designer`、`wally-cinematic-camera-designer`、`wally-cinematic-performance-designer`、`wally-cinematic-visual-style-extractor`、`wally-cinematic-sound-designer`。同步清理跨模块路由、`README.md`、`THIRD_PARTY_NOTICES.md`、校验脚本与合同单测。
 
 ## 2026-12-07
