@@ -24,7 +24,7 @@
 
 ## Gate 1：剧本定稿盲审
 
-- **触发**：本轮交付剧本定稿、准备进入分镜／白模／资产／表演与摄影提示词前。
+- **触发**：本轮交付剧本定稿、准备进入白模／资产／表演与摄影提示词前。
 - **责任工种**：故事支点与万字纲结构 → `wally-cinematic-story-idea-generator`；场次逻辑与台词旁白 → `wally-cinematic-screenplay-writer`。
 
 ### Gate 1 输入隔离清单
@@ -63,14 +63,14 @@
 - **触发**：向媒体生成平台提交付费视频／图片生成前，或 `wally-cinematic-asset-designer` 提交宿主生图工具生成／编辑资产图前。
 - **资产审图边界与白模分工**：
   - 对 `wally-cinematic-asset-designer`，Gate 2 **严格仅限于生图前的提示词正文、版式契约与参考绑定核对**；**资产成图直交人工视觉审查**（遵循 `wally-cinematic-asset-designer` 的人工审查流程，**严禁** AI 审图打分或自动重画资产图）。查看已获批参考图仅用于核对提示词与绑定素材的身份／外观一致性。
-  - 本地 3D 白模预演（本地三维搭台，不走付费 AI 视频生成；视觉规范 `WBxx` 属 `wally-cinematic-asset-designer`，按分镜制作／修订属 `wally-cinematic-storyboard-designer`）作为视频生成参考时纳入 Gate 2 核对。
-- **责任工种**：视频提示词组装／摄影运镜／灯光／声学空间／参考绑定 → `wally-cinematic-camera-designer`；人物任务／互动／逐拍表演 → `wally-cinematic-performance-designer`；分镜／白模预演 → `wally-cinematic-storyboard-designer`（注：其提示词污染检查为**按用户要求单独触发、仅传分镜镜头块纯文本**的隔离检查，不传剧本／作品定义／参考资产，勿与 Gate 2 混为同次调用）；资产提示词／白模规范 → `wally-cinematic-asset-designer`。
+  - 本地 3D 白模预演（`WBxx`，通常使用 Blender 本地三维搭台制作；极简几何体与角色分色造型规范及预演制作／修订统一归 `wally-cinematic-asset-designer`，白模制作本身直交人审、不触发 Gate 2）在获批并作为参考素材绑定进正式视频提示词时，纳入 Gate 2 参考绑定一致性核对。
+- **责任工种**：视频提示词组装／摄影运镜／灯光／声学空间／参考绑定 → `wally-cinematic-camera-designer`；人物任务／互动／逐拍表演 → `wally-cinematic-performance-designer`；图片资产提示词／本地 3D 白模预演与造型规范（`WBxx`） → `wally-cinematic-asset-designer`。（注：中枢 [pollution-check.md](pollution-check.md) 为**按用户要求单独触发、仅传单镜纯文本且剥离 `REFERENCE:`／`ACTING TASKS:`／参考图**的隔离检查，勿与 Gate 2 混为同次调用。）
 
 ### Gate 2 输入隔离清单
 
 | 必须传入（ONLY） | 绝对禁止传入（MUST WITHHOLD） |
 | --- | --- |
-| 1. 待提交最终提示词全文<br>2. 实际绑定的已获批参考素材（资产图、本地 3D 白模、可选首尾帧）<br>3. 本镜分镜与视觉风格约定（如有）<br>4. 适用 `REQ-XXX` | 1. 作者创作意图说明<br>2. 已推翻草稿<br>3. 报价或预算情绪信息 |
+| 1. 待提交最终提示词全文<br>2. 实际绑定的已获批参考素材（资产图、本地 3D 白模、可选首尾帧）<br>3. 本镜镜头方案与视觉风格约定（如有）<br>4. 适用 `REQ-XXX` | 1. 作者创作意图说明<br>2. 已推翻草稿<br>3. 报价或预算情绪信息 |
 
 ### Gate 2 派发提示词模板
 
@@ -101,7 +101,7 @@
 - **前置动作**：抽帧／处理前**必先 `ffprobe` 读取真实元数据**，严禁写死 `BT.601`/`BT.709` 或 `Lanczos`。
 - **分工与责任工种**：`wally-cinematic-camera-designer` 负责回片手艺诊断与摄影分流且不破坏有效已确认设计；付费重拍严格服从三步止损与用户费用确认。
   - Step 1（裁坏帧）／ Step 2（后期修）：后期剪辑（外部 NLE / `ffmpeg`）或后期音效（`wally-cinematic-sound-designer`）。
-  - Step 3（改稿重拍）：回片审查分流、摄影排障与提示词重新组装 → `wally-cinematic-camera-designer`；表演死眼／反应错位／语气修订 → `wally-cinematic-performance-designer`；资产参考／白模规范 → `wally-cinematic-asset-designer`；分镜／白模预演 → `wally-cinematic-storyboard-designer`。
+  - Step 3（改稿重拍）：回片审查分流、镜头与摄影排障、提示词重新组装 → `wally-cinematic-camera-designer`；表演死眼／反应错位／语气修订 → `wally-cinematic-performance-designer`；资产参考／本地 3D 白模预演与规范（`WBxx`） → `wally-cinematic-asset-designer`。
 
 ### 三步止损强制顺序（不可跳步，禁原样盲抽）
 

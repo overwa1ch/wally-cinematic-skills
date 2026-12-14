@@ -14,10 +14,9 @@ import xml.etree.ElementTree as ET
 
 SKILLS = {
     "wally-cinematic-story-idea-generator": "wally-cinematic-story-idea-generator@2026-09-19-v1.2-four-act-ten-sequences",
-    "wally-cinematic-helper": "wally-cinematic-helper@2026-12-14-v5.1-director-hub",
+    "wally-cinematic-helper": "wally-cinematic-helper@2026-12-14-v5.2-retire-storyboard",
     "wally-cinematic-screenplay-writer": "wally-cinematic-screenplay-writer@2026-10-30-v2.4-performance-camera-handoff",
-    "wally-cinematic-storyboard-designer": "wally-cinematic-storyboard-designer@2026-10-24-v4.1-on-demand-tools",
-    "wally-cinematic-asset-designer": "wally-cinematic-asset-designer@2026-12-03-v3.17-cxx-full-head-layout",
+    "wally-cinematic-asset-designer": "wally-cinematic-asset-designer@2026-12-14-v3.18-whitebox-previs",
     "wally-cinematic-camera-designer": "wally-cinematic-camera-designer@2026-10-30-v1.5-conditional-flare",
     "wally-cinematic-performance-designer": "wally-cinematic-performance-designer@2026-10-30-v1.0-higgs-acting-fusion",
     "wally-cinematic-visual-style-extractor": "wally-cinematic-visual-style-extractor@2026-09-14-v1.7-optional-artifacts",
@@ -26,10 +25,9 @@ SKILLS = {
 
 README_VERSIONS = {
     "wally-cinematic-story-idea-generator": "V1.2",
-    "wally-cinematic-helper": "V5.1",
+    "wally-cinematic-helper": "V5.2",
     "wally-cinematic-screenplay-writer": "V2.4",
-    "wally-cinematic-storyboard-designer": "V4.1",
-    "wally-cinematic-asset-designer": "V3.17",
+    "wally-cinematic-asset-designer": "V3.18",
     "wally-cinematic-camera-designer": "V1.5",
     "wally-cinematic-performance-designer": "V1.0",
     "wally-cinematic-visual-style-extractor": "V1.7",
@@ -315,6 +313,8 @@ def check_public_safety(root: Path, errors: list[str], *, skills_only: bool = Fa
         "wally-cinematic-" + "action-designer",
         "higgsfield-" + "fight-scene",
         "wally-cinematic-" + "fight-scene",
+        "wally-" + "storyboard-designer",
+        "wally-cinematic-" + "storyboard-designer",
     )
     for path in iter_skill_files(skills_base):
         if path.suffix.lower() not in TEXT_SUFFIXES and path.name not in TEXT_FILENAMES:
@@ -349,28 +349,37 @@ def check_module_contracts(skills: Path, errors: list[str]) -> None:
         "workflow-guide.md",
         "requirements-ledger.md",
         "blind-review-gates.md",
+        "pollution-check.md",
         "artifact-compatibility.md",
         "fallback-advisor-mode.md",
     ):
         if f"references/{ref_name}" not in helper or not (helper_root / "references" / ref_name).is_file():
-            fail(errors, f"Helper V5.1 reference is missing or undiscoverable: {ref_name}")
+            fail(errors, f"Helper V5.2 reference is missing or undiscoverable: {ref_name}")
     if (helper_root / "references/sync-provenance.md").exists():
-        fail(errors, "Helper V5.1 must not include private sync-provenance.md in public repo")
-    if "hand those revisions to `wally-cinematic-storyboard-designer` for integration" not in helper_workflow:
-        fail(errors, "Helper does not hand whitebox-exposed shot revisions to Storyboard Designer")
-    if "When the updated director script returns" not in helper_workflow:
-        fail(errors, "Helper can approve before the specialist returns an updated director script")
+        fail(errors, "Helper V5.2 must not include private sync-provenance.md in public repo")
+    if "route 3D staging, geometry, or blocking-alignment fixes to `wally-cinematic-asset-designer`" not in helper_workflow:
+        fail(errors, "Helper does not route whitebox 3D staging fixes to Asset Designer")
+    if "route camera-angle, framing, or shot-design changes to `wally-cinematic-camera-designer`" not in helper_workflow:
+        fail(errors, "Helper does not route whitebox shot-design changes to Camera Designer")
+    if "When the updated specialist deliverable returns" not in helper_workflow:
+        fail(errors, "Helper can approve before the specialist returns an updated deliverable")
     if "Do not author or revise any specialist product." not in helper:
         fail(errors, "Helper specialist-product boundary is missing")
     if "integrate every named shot-design revision" in helper_workflow:
         fail(errors, "Helper still claims specialist shot-design revision work")
+    pollution_path = helper_root / "references/pollution-check.md"
+    if pollution_path.is_file():
+        pollution_text = pollution_path.read_text(encoding="utf-8")
+        for pollution_token in ("越框", "过密", "REFERENCE:", "ACTING TASKS:", "Gate 2", "wally-cinematic-camera-designer"):
+            if pollution_token not in pollution_text:
+                fail(errors, f"Helper V5.2 pollution-check contract missing: {pollution_token}")
     gates_text = (helper_root / "references/blind-review-gates.md").read_text(encoding="utf-8")
     for gate_token in ("Gate 1", "Gate 2", "Gate 3", "Gate 4", "裁坏帧", "后期修", "改稿重拍且保留旧版"):
         if gate_token not in gates_text:
-            fail(errors, f"Helper V5.1 blind-review gates missing: {gate_token}")
+            fail(errors, f"Helper V5.2 blind-review gates missing: {gate_token}")
     ledger_text = (helper_root / "references/requirements-ledger.md").read_text(encoding="utf-8")
     if "《有效要求清单》" not in ledger_text or "REQ-001" not in ledger_text:
-        fail(errors, "Helper V5.1 requirements ledger contract is missing")
+        fail(errors, "Helper V5.2 requirements ledger contract is missing")
     screenplay_root = skills / "wally-cinematic-screenplay-writer"
     screenplay = (screenplay_root / "SKILL.md").read_text(encoding="utf-8")
     development_path = screenplay_root / "references/development-workflow.md"
@@ -659,12 +668,13 @@ def check_module_contracts(skills: Path, errors: list[str]) -> None:
             fail(errors, f"Camera contract is missing: {phrase}")
 
     for phrase in (
-        "wally-cinematic-storyboard-designer",
+        "wally-cinematic-asset-designer",
         "wally-cinematic-sound-designer",
+        "白模预演视频",
         "作品定义",
     ):
         if phrase not in camera_entry:
-            fail(errors, f"Camera entry is missing 3-split boundary: {phrase}")
+            fail(errors, f"Camera entry is missing specialist boundary: {phrase}")
     camera_troubleshooting = (camera_root / "references/camera-troubleshooting.md").read_text(encoding="utf-8")
     if "对应视角素材" in camera_troubleshooting:
         fail(errors, "Camera troubleshooting retains retired multi-angle phrase")
@@ -720,6 +730,7 @@ def check_module_contracts(skills: Path, errors: list[str]) -> None:
         "wally-helper",
         "wally-screenplay-writer",
         "wally-storyboard-designer",
+        "wally-cinematic-storyboard-designer",
         "wally-asset-designer",
         "wally-camera-designer",
         "wally-performance-designer",
@@ -745,68 +756,6 @@ def check_module_contracts(skills: Path, errors: list[str]) -> None:
         if len(set(digests.values())) > 1:
             fail(errors, f"Synced copies differ for {relative}: {sorted(digests)}")
 
-    storyboard_root = skills / "wally-cinematic-storyboard-designer"
-    storyboard = (storyboard_root / "SKILL.md").read_text(encoding="utf-8")
-    storyboard_tree = "\n".join(path.read_text(encoding="utf-8") for path in iter_files(storyboard_root) if path.suffix == ".md")
-    if "handoff-to-storyboard.md" in storyboard_tree:
-        fail(errors, "Storyboard retains dead handoff reference")
-    if "READY_FOR_FIXED_STORYBOARD_PROMPT" in storyboard_tree:
-        fail(errors, "Storyboard retains obsolete READY gate")
-    for token in ("分场剧本", "表格", "图片", "局部产物", "冲突草稿", "混合材料"):
-        if token not in storyboard:
-            fail(errors, f"Storyboard open-input contract is missing {token!r}")
-    svg_rules = (storyboard_root / "references/scene-layout-svg-rules.md").read_text(encoding="utf-8")
-    for phrase in (
-        "严格使用显式源场景。",
-        "只呈现初始状态。",
-        "仅包含有效交互元素与必要空间锚点。",
-        "保持真实俯视几何与朝向。",
-        "仅列出缺项并停止",
-    ):
-        if phrase not in svg_rules:
-            fail(errors, f"Storyboard Scene SVG route is missing: {phrase}")
-    if re.search(r"(?i)full[- ]chain|WAITING_FOR_|## Output gates", storyboard_tree):
-        fail(errors, "Storyboard retains a cross-module lifecycle or approval gate")
-    if "测试层" in storyboard_tree:
-        fail(errors, "Storyboard reverted to retired V4.0 test-layer framing")
-    for phrase in (
-        "分镜脚本、白模视频、场景布局与提示词检查可分别取用",
-        "保留最新明确或已批准的 `作品定义`",
-    ):
-        if phrase not in storyboard:
-            fail(errors, f"Storyboard work-definition inheritance is missing: {phrase}")
-    director_contract = (storyboard_root / "references/director-script-output-contract.md").read_text(encoding="utf-8")
-    for phrase in (
-        "当源剧本包含 `## 作品定义` 区块时，将其逐字复制到完整分镜脚本中",
-        "## 作品定义",
-        "## 定向修订",
-        "## 镜头格式",
-        "## 画面内容合同",
-        "默认只写一个主要主体和一个核心可见动作或状态",
-        "前景、背景和道具都不是必填项",
-    ):
-        if phrase not in director_contract:
-            fail(errors, f"Storyboard director-script contract is missing: {phrase}")
-    for retired in (
-        "templates/storyboard-prompt-template.md",
-        "templates/shot-table-prompt-template.md",
-        "references/chatgpt-web-visual-test-workflow.md",
-        "references/paginated-review.md",
-        "scripts/visual_test_pipeline.py",
-        "tests/test_visual_test_pipeline.py",
-        "references/visual-optimization-rules.md",
-        "references/storyboard-design.md",
-        "references/storyboard-review.md",
-        "references/main-shot-adjudication.md",
-        "references/continuity-validation-rules.md",
-        "references/ai-video-composition-rules.md",
-        "references/storyboard-style-contract.md",
-    ):
-        if (storyboard_root / retired).exists():
-            fail(errors, f"Storyboard retains retired guide {retired}")
-    for phrase in ("visual-optimization-rules.md", "storyboard-design.md", "storyboard-review.md", "main-shot-adjudication.md", "continuity-validation-rules.md", "ai-video-composition-rules.md", "storyboard-style-contract.md"):
-        if phrase in storyboard_tree:
-            fail(errors, f"Storyboard still references retired guide {phrase}")
     for retired in (
         "references/preview.md",
         "templates/preview-prompt.md",
@@ -818,6 +767,24 @@ def check_module_contracts(skills: Path, errors: list[str]) -> None:
             fail(errors, f"Asset retains retired resource {retired}")
 
     asset_root = skills / "wally-cinematic-asset-designer"
+    whitebox_doc = (asset_root / "types/whitebox-video.md").read_text(encoding="utf-8")
+    for wb_phrase in (
+        "尽可能用简单的几何体表示",
+        "圆柱体",
+        "球体",
+        "发挥空间",
+        "不同关键人物用不同颜色区分",
+        "Blender",
+        "本地三维搭台",
+        "只搭台",
+        "wally-cinematic-camera-designer",
+        "<AssetID>_r<轮次>_v<版本>.mp4",
+    ):
+        if wb_phrase not in whitebox_doc:
+            fail(errors, f"Asset V3.18 whitebox previs contract is missing: {wb_phrase}")
+    asset_policy_text = (asset_root / "agents/openai.yaml").read_text(encoding="utf-8")
+    if "local 3D whitebox previs videos" not in asset_policy_text:
+        fail(errors, "Asset V3.18 openai.yaml is missing local 3D whitebox previs videos")
     for board in ("assets/cxx-layout-board.png", "assets/pxx-layout-board.png"):
         board_path = asset_root / board
         if not board_path.is_file() or board_path.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n":

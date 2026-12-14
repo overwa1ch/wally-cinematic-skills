@@ -21,7 +21,7 @@
 # 《有效要求清单》— [项目名称]
 
 - **建账 / 更新**：YYYY-MM-DD / YYYY-MM-DD（Turn #X）
-- **当前阶段**：[立项 / 剧本 / 分镜与白模 / 资产 / 表演与摄影提示词 / 媒体生成 / 止损 / 后期与终审]
+- **当前阶段**：[立项 / 剧本 / 资产与 3D 白模 / 表演与摄影提示词 / 媒体生成 / 止损 / 后期与终审]
 - **生成工具与预算约束**：[宿主生图工具或外部视频平台 ｜ 目标画幅/分辨率 ｜ 单次确认策略]
 
 ## 有效条目（生效中）
@@ -44,7 +44,7 @@
 | 镜头 / 产物 | 负责工种 | 交付状态 | 实测 / 盲审状态 | 用户拍板状态 | 保留版本文件 |
 | --- | --- | --- | --- | --- | --- |
 | 完整剧本 v1 | `wally-cinematic-screenplay-writer` | 已交付 | Gate 1 通过（1 次自动返工） | 已批准 | `<project_dir>/script_v1.md` |
-| Shot 01 白模（本地 3D 白模参考） | `wally-cinematic-storyboard-designer` / `wally-cinematic-asset-designer` | 已交付 | 待用户观看白模预演 | 未批准 | `<project_dir>/shot01_whitebox_v1.mp4` |
+| Shot 01 白模（`WB01` 本地 3D 白模参考） | `wally-cinematic-asset-designer` | 已交付 | 待用户观看白模预演 | 未批准 | `<project_dir>/WB01_r1_v1.mp4` |
 | Shot 01 视频提示词 | `wally-cinematic-camera-designer` | 已交付 | 待 Gate 2 盲审 | 未批准 | `<project_dir>/shot01_prompt_v1.md` |
 ```
 

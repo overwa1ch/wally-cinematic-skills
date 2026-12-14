@@ -7,8 +7,8 @@
 当宿主确实无法派发后台子 Agent 时，Wally 仍保留总导演中枢的账本与关卡治理职责，将“后台自动派工与盲审”降级为**用户代跑的可复制交接包 + 新开空白窗口盲审包**：
 
 1. **账本不降级**：依然维护 `《有效要求清单》`（见 [requirements-ledger.md](requirements-ledger.md)），并在每次给出的可复制调用请求中显式附上当前生效的 `REQ-XXX` 约束。
-2. **专家调用可复制模板**：向用户提供精确对齐九项模块的显式调用提示词（路由到：`wally-cinematic-story-idea-generator`、`wally-cinematic-screenplay-writer`、`wally-cinematic-storyboard-designer`、`wally-cinematic-asset-designer`、`wally-cinematic-performance-designer`、`wally-cinematic-camera-designer`、`wally-cinematic-visual-style-extractor`、`wally-cinematic-sound-designer`）。
-3. **盲审改为“新开空白对话”**：参照 `wally-cinematic-storyboard-designer` 提示词污染检查的隔离做法，提醒用户**新开一个无历史上下文的空白对话窗口**粘贴盲审模板与隔离输入材料，再将盲审结果贴回给 Wally，由 Wally 给出返工请求。
+2. **专家调用可复制模板**：向用户提供精确对齐八项模块的显式调用提示词（路由到：`wally-cinematic-story-idea-generator`、`wally-cinematic-screenplay-writer`、`wally-cinematic-asset-designer`、`wally-cinematic-performance-designer`、`wally-cinematic-camera-designer`、`wally-cinematic-visual-style-extractor`、`wally-cinematic-sound-designer`）。
+3. **盲审与污染检查改为“新开空白对话”**：参照 [pollution-check.md](pollution-check.md) 的隔离做法，提醒用户**新开一个无历史上下文的空白对话窗口**粘贴盲审（或按需提示词污染检查）模板与隔离输入材料，再将检查结果贴回给 Wally，由 Wally 给出返工请求。
 4. **止损与诚实交付边界不变**：回片仍严格按 `裁坏帧 → 后期修 → 改稿重拍且保留旧版` 指导，且严禁替用户确认付费或虚构未播放的动态与声音验收结论。
 
 ---

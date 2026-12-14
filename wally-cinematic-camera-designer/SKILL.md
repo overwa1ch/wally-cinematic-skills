@@ -27,5 +27,5 @@ Version: `wally-cinematic-camera-designer@2026-10-30-v1.5-conditional-flare`
 ## 内容边界
 
 - 保留故事、上游 `## 作品定义`（若有，不将其元数据转写为画面物件或台词）、已确认台词、表演设计及用户明确的执行决定，设计它们如何被看到和听到。
-- 原创或改写台词属于 `wally-cinematic-screenplay-writer`；人物意图、策略与逐拍表演属于 `wally-cinematic-performance-designer`；后期剪辑音效、配乐衔接与强弱拍转场属于 `wally-cinematic-sound-designer`；图片资产与白模造型规范属于 `wally-cinematic-asset-designer`；按分镜制作或修订白模预演视频属于 `wally-cinematic-storyboard-designer`。仅在当前工作确实依赖缺失内容时指出缺口，不自动扩展任务。
+- 原创或改写台词属于 `wally-cinematic-screenplay-writer`；人物意图、策略与逐拍表演属于 `wally-cinematic-performance-designer`；后期剪辑音效、配乐衔接与强弱拍转场属于 `wally-cinematic-sound-designer`；图片资产、可选动态角色参考、白模造型规范及本地 3D 白模预演视频制作与修订属于 `wally-cinematic-asset-designer`。仅在当前工作确实依赖缺失内容时指出缺口，不自动扩展任务。
 - 本技能的提示词可直接作为白模预演视频制作的镜头依据。

@@ -9,7 +9,7 @@
 - **跨模块引用与资产 ID 1:1 映射核对**：核对提示词与实际绑定素材一一对应，不遗漏或张冠李戴：
   - `wally-cinematic-asset-designer` 资产编号：`Cxx`（基础角色）、`Cxx-ref`（可选动态角色参考）、`Gxx`（匿名群体）、`CSxx`（角色比例）、`Pxx`（基础道具／商品）、`Pxx-state`（道具状态）、`Sxx`（地点参考）、`WBxx`（本地 3D 白模参考）。
   - `wally-cinematic-camera-designer` 规范句柄：`@UPPER_SNAKE_CASE`（如 `@MARA`、`@KNIFE`、`@BEDROOM_DAY`）在 `REFERENCE:` 中与上列具体资产及平台绑定素材建立 1:1 映射；保留已确认名称与目标平台引用语法，手打标签不等于完成素材绑定。
-- 接受场景散文、表格、导演脚本、人物表演稿、10 段式 `wally-cinematic-camera-designer` 提示词等合法专家格式，绝不强制要求固定静态分镜表或每镜必绑首尾帧；省略可选字段或排版不同不构成冲突。
+- 接受场景散文、表格、镜头方案、人物表演稿、10 段式 `wally-cinematic-camera-designer` 提示词等合法专家格式，绝不强制要求固定静态分镜表或每镜必绑首尾帧；省略可选字段或排版不同不构成冲突。
 - 严格保留用户既有批准状态，独立记录已交付、已实测、盲审结论与用户拍板。
 
 ## 2. 视觉风格交接映射
@@ -25,10 +25,9 @@
 
 - 故事支点或万字纲 → `wally-cinematic-story-idea-generator`
 - 剧作结构、场次逻辑、原创对白或旁白措辞 → `wally-cinematic-screenplay-writer`
-- 分镜脚本、按分镜制作／修订本地 3D 白模预演、场景布局 SVG、按需独立提示词污染检查 → `wally-cinematic-storyboard-designer`
-- 可复用图片资产（`Cxx`、`Gxx`、`CSxx`、`Pxx`、`Pxx-state`、`Sxx`）、可选双格动态角色参考（`Cxx-ref`）、白模视觉与颜色规范（`WBxx`） → `wally-cinematic-asset-designer`
+- 可复用图片资产（`Cxx`、`Gxx`、`CSxx`、`Pxx`、`Pxx-state`、`Sxx`）、可选双格动态角色参考（`Cxx-ref`）、本地 3D 白模预演视频与造型颜色规范（`WBxx`） → `wally-cinematic-asset-designer`
 - 人物意图、策略、互动、逐拍表演与对白说话方式 → `wally-cinematic-performance-designer`
-- 摄影、运镜、2.39:1 变形光学、灯光、场内声学空间、10 段式最终视频提示词组装、参考绑定与回片审查 → `wally-cinematic-camera-designer`
+- 镜头划分、摄影、运镜、2.39:1 变形光学、灯光、场内声学空间、10 段式最终视频提示词组装（含落实按需 [pollution-check.md](pollution-check.md) 删词修订）、参考绑定与回片审查 → `wally-cinematic-camera-designer`
 - 视觉风格识别、提取、`Keep/Avoid` 规则与迁移验证 → `wally-cinematic-visual-style-extractor`
 - 后期音效点位设计、选声试配、同期声错位修复及两段配乐衔接／强弱拍转场 → `wally-cinematic-sound-designer`
 

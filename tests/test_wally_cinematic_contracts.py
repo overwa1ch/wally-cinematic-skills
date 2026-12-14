@@ -245,106 +245,68 @@ class SkillContractTests(unittest.TestCase):
         ):
             self.assertNotIn(phrase, references)
 
-    def test_storyboard_open_input_svg_and_whitebox_routes(self) -> None:
-        skill = self.read("wally-cinematic-storyboard-designer/SKILL.md")
-        svg = self.read("wally-cinematic-storyboard-designer/references/scene-layout-svg-rules.md")
-        tree = "\n".join(
-            path.read_text(encoding="utf-8")
-            for path in sorted((REPO / "wally-cinematic-storyboard-designer").rglob("*.md"))
-        )
-        for phrase in ("分场剧本", "表格", "图片", "局部产物", "冲突草稿"):
-            self.assertIn(phrase, skill)
+    def test_retire_storyboard_and_consolidate_whitebox_and_pollution_check(self) -> None:
+        self.assertFalse((REPO / "wally-cinematic-storyboard-designer").exists())
+        self.assertFalse((REPO / "wally-storyboard-designer").exists())
+
+        asset_skill = self.read("wally-cinematic-asset-designer/SKILL.md")
+        asset_policy = self.read("wally-cinematic-asset-designer/agents/openai.yaml")
+        whitebox = self.read("wally-cinematic-asset-designer/types/whitebox-video.md")
+        self.assertIn("wally-cinematic-asset-designer@2026-12-14-v3.18-whitebox-previs", asset_skill)
+        self.assertIn("local 3D whitebox previs videos", asset_policy)
         for phrase in (
-            "严格使用显式源场景。",
-            "只呈现初始状态。",
-            "仅包含有效交互元素与必要空间锚点。",
-            "保持真实俯视几何与朝向。",
+            "尽可能用简单的几何体表示",
+            "圆柱体",
+            "球体",
+            "发挥空间",
+            "不同关键人物用不同颜色区分",
+            "通常使用 Blender",
+            "本地三维搭台",
+            "只搭台、不改戏",
+            "wally-cinematic-camera-designer",
+            "<AssetID>_r<轮次>_v<版本>.mp4",
         ):
-            self.assertIn(phrase, svg)
-        self.assertNotIn("READY_FOR_FIXED_STORYBOARD_PROMPT", tree)
-        self.assertNotIn("handoff-to-storyboard.md", tree)
-        self.assertIsNone(
-            re.search(r"(?i)full[- ]chain|WAITING_FOR_|## Output gates", tree)
-        )
-        self.assertIn("分镜脚本、白模视频、场景布局与提示词检查可分别取用", skill)
-        self.assertIn("wally-cinematic-storyboard-designer@2026-10-24-v4.1-on-demand-tools", skill)
-        self.assertIn("scene layout", self.read("wally-cinematic-storyboard-designer/agents/openai.yaml"))
-        for forbidden_sb in (
-            "测试层",
-            "wally-" + "action-designer",
-            "wally-cinematic-" + "action-designer",
+            self.assertIn(phrase, whitebox)
+        for forbidden_wb in (
             "/Applications" + "/Blender",
             "即梦",
-            "wally-helper",
-            "wally-cinematic-helper",
+            "wally-" + "storyboard-designer",
+            "wally-cinematic-" + "storyboard-designer",
         ):
-            self.assertNotIn(forbidden_sb, tree)
-        director_contract = self.read(
-            "wally-cinematic-storyboard-designer/references/director-script-output-contract.md"
-        )
-        self.assertIn(
-            "当源剧本包含 `## 作品定义` 区块时，将其逐字复制到完整分镜脚本中",
-            director_contract,
-        )
-        self.assertIn("## 作品定义", director_contract)
-        self.assertIn("## 定向修订", director_contract)
-        self.assertIn("## 镜头格式", director_contract)
-        self.assertIn("## 画面内容合同", director_contract)
-        self.assertIn(
-            "默认只写一个主要主体和一个核心可见动作或状态",
-            director_contract,
-        )
-        self.assertIn("前景、背景和道具都不是必填项", director_contract)
-        self.assertIn(
-            "把心理、象征、关系解释、剧情意义和镜头理由留在 `任务`",
-            director_contract,
-        )
-        for retired in (
-            "templates/storyboard-prompt-template.md",
-            "templates/shot-table-prompt-template.md",
-            "references/chatgpt-web-visual-test-workflow.md",
-            "references/paginated-review.md",
-            "scripts/visual_test_pipeline.py",
-            "tests/test_visual_test_pipeline.py",
-            "references/visual-optimization-rules.md",
-            "references/storyboard-design.md",
-            "references/storyboard-review.md",
-            "references/main-shot-adjudication.md",
-            "references/continuity-validation-rules.md",
-            "references/ai-video-composition-rules.md",
-            "references/storyboard-style-contract.md",
-        ):
-            self.assertFalse(
-                (REPO / "wally-cinematic-storyboard-designer" / retired).exists(),
-                retired,
-            )
-        for phrase in (
-            "visual-optimization-rules.md",
-            "storyboard-design.md",
-            "storyboard-review.md",
-            "main-shot-adjudication.md",
-            "continuity-validation-rules.md",
-            "ai-video-composition-rules.md",
-            "storyboard-style-contract.md",
-        ):
-            self.assertNotIn(phrase, tree)
+            self.assertNotIn(forbidden_wb, whitebox)
 
-    def test_helper_routes_storyboard_revisions_to_the_storyboard_specialist(self) -> None:
+        pollution = self.read("wally-cinematic-helper/references/pollution-check.md")
+        for token in (
+            "越框",
+            "过密",
+            "REFERENCE:",
+            "ACTING TASKS:",
+            "Gate 2",
+            "wally-cinematic-camera-designer",
+        ):
+            self.assertIn(token, pollution)
+
+    def test_helper_v52_whitebox_routing_and_pollution_check(self) -> None:
         helper = self.read("wally-cinematic-helper/SKILL.md")
         workflow = self.read("wally-cinematic-helper/references/workflow-guide.md")
         gates = self.read("wally-cinematic-helper/references/blind-review-gates.md")
         ledger = self.read("wally-cinematic-helper/references/requirements-ledger.md")
         fallback = self.read("wally-cinematic-helper/references/fallback-advisor-mode.md")
         self.assertIn(
-            "wally-cinematic-helper@2026-12-14-v5.1-director-hub",
+            "wally-cinematic-helper@2026-12-14-v5.2-retire-storyboard",
             helper,
         )
+        self.assertIn("references/pollution-check.md", helper)
         self.assertIn(
-            "hand those revisions to `wally-cinematic-storyboard-designer` for integration",
+            "route 3D staging, geometry, or blocking-alignment fixes to `wally-cinematic-asset-designer`",
             workflow,
         )
         self.assertIn(
-            "When the updated director script returns",
+            "route camera-angle, framing, or shot-design changes to `wally-cinematic-camera-designer`",
+            workflow,
+        )
+        self.assertIn(
+            "When the updated specialist deliverable returns",
             workflow,
         )
         self.assertIn(
@@ -420,7 +382,7 @@ class SkillContractTests(unittest.TestCase):
         contracts = self.read("wally-cinematic-asset-designer/references/contracts.md")
         exec_doc = self.read("wally-cinematic-asset-designer/references/codex-image-generation.md")
         sxx = self.read("wally-cinematic-asset-designer/types/sxx.md")
-        self.assertIn("wally-cinematic-asset-designer@2026-12-03-v3.17-cxx-full-head-layout", skill)
+        self.assertIn("wally-cinematic-asset-designer@2026-12-14-v3.18-whitebox-previs", skill)
         for token in ("Cxx-ref", "WBxx"):
             self.assertIn(token, skill)
             self.assertIn(token, contracts)
@@ -436,12 +398,15 @@ class SkillContractTests(unittest.TestCase):
             "wally-cinematic-" + "action-designer",
             "higgsfield-" + "fight-scene",
             "wally-cinematic-" + "fight-scene",
+            "wally-" + "storyboard-designer",
+            "wally-cinematic-" + "storyboard-designer",
         ):
             self.assertFalse((REPO / retired_dir).exists(), retired_dir)
 
         camera_skill = self.read("wally-cinematic-camera-designer/SKILL.md")
-        for token in ("作品定义", "wally-cinematic-storyboard-designer", "wally-cinematic-sound-designer", "白模预演视频"):
+        for token in ("作品定义", "wally-cinematic-asset-designer", "wally-cinematic-sound-designer", "白模预演视频"):
             self.assertIn(token, camera_skill)
+        self.assertNotIn("wally-cinematic-" + "storyboard-designer", camera_skill)
 
         perf_skill = self.read("wally-cinematic-performance-designer/SKILL.md")
         self.assertIn("作品定义", perf_skill)
@@ -608,7 +573,7 @@ class SkillContractTests(unittest.TestCase):
             check=False,
         )
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertIn("PASS: 9 wally-cinematic-skills healthy", proc.stdout)
+        self.assertIn("PASS: 8 wally-cinematic-skills healthy", proc.stdout)
 
 
 if __name__ == "__main__":

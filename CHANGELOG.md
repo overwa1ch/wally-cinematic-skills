@@ -2,6 +2,7 @@
 
 ## 2026-12-14
 
+- 退役 `wally-cinematic-storyboard-designer`（公开模块由九项收敛为八项），移除分镜脚本输出合同与场景俯视布局 SVG 规则：将本地 3D 白模预演视频制作与定向修订完整收口至 `wally-cinematic-asset-designer` `V3.18`（`wally-cinematic-asset-designer@2026-12-14-v3.18-whitebox-previs`，统一由 `types/whitebox-video.md` 管理极简几何体与角色分色造型规范——一切画面元素尽可能用简单几何体如人类角色可用圆柱体＋球体表示以给视频模型留出充足发挥空间、不同关键人物分色识别且跨镜同色，以及通常使用 Blender 本地三维搭台制作、只搭台不改戏边界与 `<AssetID>_r<轮次>_v<版本>.mp4` 归档人审）；将按需纯文本隔离提示词污染检查收口至 `wally-cinematic-helper` `V5.2`（`wally-cinematic-helper@2026-12-14-v5.2-retire-storyboard` → `references/pollution-check.md`，剥离 `REFERENCE:`／`ACTING TASKS:`／参考图查越框与过密，不与 Gate 2 合并）。同步更新 `wally-cinematic-camera-designer`、`wally-cinematic-visual-style-extractor`、`README.md`、校验脚本与合同单测。
 - `wally-cinematic-helper` 升级为脱敏版 `V5.1` 总导演中枢（`wally-cinematic-helper@2026-12-14-v5.1-director-hub`）：同步单窗口统筹、`《有效要求清单》` 监督账本（`references/requirements-ledger.md`）、后台隔离子 Agent 调度协议、四道外部只读盲审关卡与 1 次自动返工及三步止损（`references/blind-review-gates.md`）、跨模块兼容核对（`references/artifact-compatibility.md`）、通用付费生成前显式确认治理（`references/workflow-guide.md`）以及非子 Agent 环境降级兼容模式（`references/fallback-advisor-mode.md`），零私有 CLI 与零本地路径绑定。
 - 公开仓库移除第三方近身打斗模块目录及 56 份附属原文，主发布仓库收敛为九项 `wally-cinematic-*` 模块：`wally-cinematic-story-idea-generator`、`wally-cinematic-helper`、`wally-cinematic-screenplay-writer`、`wally-cinematic-storyboard-designer`、`wally-cinematic-asset-designer`、`wally-cinematic-camera-designer`、`wally-cinematic-performance-designer`、`wally-cinematic-visual-style-extractor`、`wally-cinematic-sound-designer`。同步清理跨模块路由、`README.md`、`THIRD_PARTY_NOTICES.md`、校验脚本与合同单测。
 

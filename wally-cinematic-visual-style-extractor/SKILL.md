@@ -67,12 +67,11 @@ Never leave abstract adjectives (`cinematic`, `premium`, `dreamy`, `authentic`, 
 - **Local sibling specialists** (for mixed cross-module requests, return only the requested visual-style artifact; if a request contains no visual-style product, name the matching specialist below and stop):
   - `wally-cinematic-story-idea-generator` — story pivots & ~10k event-action outlines
   - `wally-cinematic-screenplay-writer` — screenplays, scene logic, dialogue & voiceover wording
-  - `wally-cinematic-storyboard-designer` — director scripts, local 3D whitebox previs, scene layout SVGs, shot pollution checks
-  - `wally-cinematic-asset-designer` — reusable image assets (`Cxx`/`Gxx`/`CSxx`/`Pxx`/`Pxx-state`/`Sxx`), optional dynamic character video, whitebox visual specs
+  - `wally-cinematic-asset-designer` — reusable image assets (`Cxx`/`Gxx`/`CSxx`/`Pxx`/`Pxx-state`/`Sxx`), optional dynamic character video (`Cxx-ref`), local 3D whitebox previs videos & visual specs (`WBxx`)
   - `wally-cinematic-performance-designer` — character performance, intentions, tactics, beats & dialogue delivery
   - `wally-cinematic-camera-designer` — shot framing, camera movement, lighting, imaging look, sound space & final video-prompt assembly
   - `wally-cinematic-sound-designer` — post-production SFX spotting, cue auditioning, synced-audio repair & music transitions
-  - `wally-cinematic-helper` — cross-module guidance, workflow recommendations & artifact compatibility checks
+  - `wally-cinematic-helper` — cross-module guidance, workflow recommendations, on-demand prompt pollution checks & artifact compatibility checks
 - **Downstream handoff mapping**:
   - Into `wally-cinematic-asset-designer`: omit style prose whenever a style reference image is bound; never add Style blocks to `Cxx`/`Gxx`/`CSxx` character sheets. (Inspecting supplied reference images here is for style extraction only, distinct from `wally-cinematic-asset-designer`'s ban on Agent visual review of generated asset outputs.)
   - Into `wally-cinematic-camera-designer`: split extracted rules across `STYLE:` (imaging/palette/overall finish), `LIGHT:` (light sources/atmosphere), and `THE SHOT:` (per-shot readable surface/material texture).
