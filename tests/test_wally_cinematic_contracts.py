@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 from pathlib import Path
 import re
@@ -212,9 +211,9 @@ class SkillContractTests(unittest.TestCase):
             self.assertIn(field, skill)
         self.assertIn("题材类别自动当成视听定位", skill)
 
-        self.assertIn("wally-cinematic-performance-designer", skill)
-        self.assertIn("wally-cinematic-camera-designer", skill)
-        self.assertIn("已批准", skill)
+        self.assertIn("wally-cinematic-video-prompt", skill)
+        self.assertIn("沿用已定的对白和旁白原文", skill)
+        self.assertIn("改动措辞时回到剧本", skill)
 
         intermediate_menu = (
             "[通过]：接受当前交付并继续\n"
@@ -245,7 +244,7 @@ class SkillContractTests(unittest.TestCase):
         ):
             self.assertNotIn(phrase, references)
 
-    def test_retire_storyboard_and_consolidate_whitebox_and_pollution_check(self) -> None:
+    def test_whitebox_routes_shot_design_to_video_prompt(self) -> None:
         self.assertFalse((REPO / "wally-cinematic-storyboard-designer").exists())
         self.assertFalse((REPO / "wally-storyboard-designer").exists())
 
@@ -263,7 +262,7 @@ class SkillContractTests(unittest.TestCase):
             "通常使用 Blender",
             "本地三维搭台",
             "只搭台、不改戏",
-            "wally-cinematic-camera-designer",
+            "wally-cinematic-video-prompt",
             "<AssetID>_r<轮次>_v<版本>.mp4",
         ):
             self.assertIn(phrase, whitebox)
@@ -275,50 +274,43 @@ class SkillContractTests(unittest.TestCase):
         ):
             self.assertNotIn(forbidden_wb, whitebox)
 
-        pollution = self.read("wally-cinematic-helper/references/pollution-check.md")
-        for token in (
-            "越框",
-            "过密",
-            "REFERENCE:",
-            "ACTING TASKS:",
-            "Gate 2",
-            "wally-cinematic-camera-designer",
-        ):
-            self.assertIn(token, pollution)
+        self.assertNotIn("上游提交前盲审", whitebox)
+        self.assertIn("参考范围", whitebox)
 
-    def test_helper_v52_whitebox_routing_and_pollution_check(self) -> None:
-        helper = self.read("wally-cinematic-helper/SKILL.md")
-        workflow = self.read("wally-cinematic-helper/references/workflow-guide.md")
-        gates = self.read("wally-cinematic-helper/references/blind-review-gates.md")
-        ledger = self.read("wally-cinematic-helper/references/requirements-ledger.md")
-        fallback = self.read("wally-cinematic-helper/references/fallback-advisor-mode.md")
-        self.assertIn(
-            "wally-cinematic-helper@2026-12-14-v5.2-retire-storyboard",
-            helper,
-        )
-        self.assertIn("references/pollution-check.md", helper)
-        self.assertIn(
-            "route 3D staging, geometry, or blocking-alignment fixes to `wally-cinematic-asset-designer`",
-            workflow,
-        )
-        self.assertIn(
-            "route camera-angle, framing, or shot-design changes to `wally-cinematic-camera-designer`",
-            workflow,
-        )
-        self.assertIn(
-            "When the updated specialist deliverable returns",
-            workflow,
-        )
-        self.assertIn(
-            "Do not author or revise any specialist product.",
-            helper,
-        )
-        self.assertNotIn("integrate every named shot-design revision", workflow)
-        for token in ("Gate 1", "Gate 2", "Gate 3", "Gate 4", "裁坏帧", "后期修", "改稿重拍且保留旧版"):
-            self.assertIn(token, gates)
-        self.assertIn("《有效要求清单》", ledger)
-        self.assertIn("Fallback Advisor Mode", fallback)
-        self.assertFalse((REPO / "wally-cinematic-helper/references/sync-provenance.md").exists())
+    def test_director_can_write_and_review_without_another_skill(self) -> None:
+        director = REPO / "wally-cinematic-helper"
+        entry = (director / "SKILL.md").read_text(encoding="utf-8")
+        for page in ("video-prompt", "production", "workflow-guide"):
+            self.assertIn(f"(references/{page}.md)", entry)
+            self.assertTrue((director / f"references/{page}.md").is_file())
+        guide = (director / "references/video-prompt.md").read_text(encoding="utf-8")
+        for term in ("按需选栏目", "局部修改沿用原稿格式", "只检查时", "越框", "过密", "画外声"):
+            self.assertIn(term, guide)
+        production = (director / "references/production.md").read_text(encoding="utf-8")
+        for term in ("明确授权", "报价", "费用上限", "查询原任务", "带声音"):
+            self.assertIn(term, production)
+        for retired in ("blind-review-gates", "requirements-ledger", "artifact-compatibility",
+                        "pollution-check", "fallback-advisor-mode", "sync-provenance"):
+            self.assertFalse((director / f"references/{retired}.md").exists())
+        self.assertNotIn("自动返工", entry)
+        self.assertNotIn("有效要求清单", entry)
+
+    def test_explicit_names_and_standalone_policies(self) -> None:
+        displays = {
+            "wally-cinematic-helper": "Wally",
+            "wally-cinematic-video-prompt": "Wally 视频提示词",
+            "wally-cinematic-camera-designer": "Wally Cinematic Camera Designer",
+            "wally-cinematic-performance-designer": "Wally Cinematic Performance Designer",
+        }
+        for name, display in displays.items():
+            with self.subTest(name=name):
+                entry = self.read(name + "/SKILL.md")
+                policy = self.read(name + "/agents/openai.yaml")
+                self.assertIn("name: " + name + "\n", entry)
+                self.assertIn("仅在用户点名", entry.split("---", 2)[1])
+                self.assertIn(f'display_name: "{display}"', policy)
+                self.assertIn("$" + name, policy)
+                self.assertIn("allow_implicit_invocation: false", policy)
 
     def test_prop_state_contract(self) -> None:
         state = self.read("wally-cinematic-asset-designer/types/pxx-state.md")
@@ -390,7 +382,7 @@ class SkillContractTests(unittest.TestCase):
         self.assertIn("NEGATIVE", sxx)
         self.assertIn("color", sxx)
 
-    def test_two_split_action_skills_and_sync_invariants(self) -> None:
+    def test_video_prompt_contract_and_fallbacks(self) -> None:
         for split_dir in ("wally-cinematic-camera-designer", "wally-cinematic-performance-designer"):
             self.assertTrue((REPO / split_dir).is_dir(), split_dir)
         for retired_dir in (
@@ -403,23 +395,24 @@ class SkillContractTests(unittest.TestCase):
         ):
             self.assertFalse((REPO / retired_dir).exists(), retired_dir)
 
-        camera_skill = self.read("wally-cinematic-camera-designer/SKILL.md")
-        for token in ("作品定义", "wally-cinematic-asset-designer", "wally-cinematic-sound-designer", "白模预演视频"):
-            self.assertIn(token, camera_skill)
-        self.assertNotIn("wally-cinematic-" + "storyboard-designer", camera_skill)
+        entry = self.read("wally-cinematic-video-prompt/SKILL.md")
+        for token in ("用户指定的格式优先", "只约束该镜", "时间精度", "保留当前版本", "提示词外指出差异"):
+            self.assertIn(token, entry)
+        self.assertNotIn("wally-cinematic-" + "storyboard-designer", entry)
+        self.assertNotIn("完整档先交付设计说明", entry)
+        fields = self.read("wally-cinematic-video-prompt/references/performance-fields.md")
+        self.assertIn("已有明确要求时直接交稿", fields)
+        self.assertIn("局部改表演保留机位、时间、光线与声音设计", fields)
 
-        perf_skill = self.read("wally-cinematic-performance-designer/SKILL.md")
-        self.assertIn("作品定义", perf_skill)
-
-        troubleshooting = self.read("wally-cinematic-camera-designer/references/camera-troubleshooting.md")
+        troubleshooting = self.read("wally-cinematic-video-prompt/references/camera-troubleshooting.md")
         self.assertNotIn("对应视角素材", troubleshooting)
         self.assertIn("裁坏帧 → 后期修 → 改稿重拍且保留旧版", troubleshooting)
         self.assertIn("wally-cinematic-asset-designer", troubleshooting)
 
-        review = self.read("wally-cinematic-camera-designer/references/review.md")
+        review = self.read("wally-cinematic-video-prompt/references/review.md")
         self.assertIn("裁坏帧 → 后期修 → 改稿重拍且保留旧版", review)
 
-        contract = self.read("wally-cinematic-camera-designer/references/contract.md")
+        contract = self.read("wally-cinematic-video-prompt/references/contract.md")
         self.assertIn("**按需与零预设原则**", contract)
         self.assertIn("WBxx", contract)
         self.assertIn("THE SHOT（本镜质感与反应）", contract)
@@ -427,21 +420,64 @@ class SkillContractTests(unittest.TestCase):
         for deprecated in ("MEGA-REAL", "NOBODY can tell", "colour negative", "不写汗液、汗湿描写"):
             self.assertNotIn(deprecated, contract)
 
-        synced_groups = {
-            "references/granularity.md": ("wally-cinematic-camera-designer", "wally-cinematic-performance-designer"),
-            "references/spoken-line.md": ("wally-cinematic-camera-designer", "wally-cinematic-performance-designer"),
-            "references/prompt-writing-rules.md": (
-                "wally-cinematic-camera-designer",
-                "wally-cinematic-performance-designer",
-                "wally-cinematic-asset-designer",
-            ),
-        }
-        for rel, owners in synced_groups.items():
-            hashes = {
-                hashlib.sha256((REPO / owner / rel).read_bytes()).hexdigest()
-                for owner in owners
-            }
-            self.assertEqual(len(hashes), 1, f"{rel} out of sync across {owners}")
+        self.assertIn("沿用已确认的时间精度和帧边界", contract)
+        self.assertIn("镜头专属参数仅在原本指定的镜头生效", contract)
+        self.assertIn("`CSxx`", contract)
+        self.assertIn("`Pxx-state`", contract)
+        self.assertNotIn("默认使用 2.39:1", contract)
+        for term in ("跨切点对白", "画面切点", "听者反应", "交接道具"):
+            self.assertIn(term, review)
+
+    def test_standalone_packages_share_one_method(self) -> None:
+        master = REPO / "wally-cinematic-video-prompt"
+        director = REPO / "wally-cinematic-helper"
+        guide = (director / "references/video-prompt.md").read_text(encoding="utf-8")
+        entry = (master / "SKILL.md").read_text(encoding="utf-8")
+        method = entry.split("Version: ", 1)[1].split("\n\n", 1)[1]
+        self.assertEqual(guide.split("\n\n", 1)[1], method.replace("](references/", "]("))
+        docs = list((master / "references").glob("*.md"))
+        self.assertEqual(len(docs), 11)
+        for doc in docs:
+            self.assertIn(f"](references/{doc.name})", entry)
+            self.assertIn(f"]({doc.name})", guide)
+            self.assertNotIn("近身打斗技能", doc.read_text(encoding="utf-8"))
+            self.assertEqual((director / "references" / doc.name).read_bytes(), doc.read_bytes())
+        for alias in ("wally-cinematic-camera-designer", "wally-cinematic-performance-designer"):
+            alias_text = self.read(alias + "/SKILL.md")
+            self.assertEqual(alias_text.split("Version: ", 1)[1].split("\n\n", 1)[1], method)
+            copies = REPO / alias / "references"
+            self.assertEqual({p.name for p in copies.iterdir()}, {p.name for p in docs})
+            for doc in docs:
+                self.assertEqual((copies / doc.name).read_bytes(), doc.read_bytes())
+        rules = Path("references/prompt-writing-rules.md")
+        self.assertEqual((master / rules).read_bytes(), (REPO / "wally-cinematic-asset-designer" / rules).read_bytes())
+
+    def test_sync_detects_drift_and_leaves_metadata_intact(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for skill in REPO.glob("wally-cinematic-*"):
+                if skill.is_dir():
+                    shutil.copytree(skill, root / skill.name)
+            self.assertEqual(len(list(root.glob("*/SKILL.md"))), 9)
+            script = Path("scripts/sync_video_prompt.py")
+            (root / script.parent).mkdir()
+            shutil.copy2(REPO / script, root / script)
+            page = root / "wally-cinematic-helper/references/spoken-line.md"
+            old = page.read_bytes()
+            page.write_text("stale", encoding="utf-8")
+            alias = root / "wally-cinematic-camera-designer/SKILL.md"
+            original = alias.read_bytes()
+            alias.write_bytes(original + b"obsolete")
+            command = [sys.executable, "-B", str(root / script)]
+            before = subprocess.run(command, capture_output=True, text=True)
+            self.assertNotEqual(before.returncode, 0)
+            self.assertIn(page.name, before.stderr)
+            self.assertIn(str(alias.relative_to(root)), before.stderr)
+            self.assertEqual(page.read_bytes(), b"stale")
+            subprocess.run([*command, "--write"], check=True, capture_output=True)
+            self.assertEqual(page.read_bytes(), old)
+            self.assertEqual(alias.read_bytes(), original)
+            subprocess.run(command, check=True, capture_output=True)
 
     def test_visual_evidence_owner_sources_and_json_boundaries(self) -> None:
         skill = self.read("wally-cinematic-visual-style-extractor/SKILL.md")
@@ -456,8 +492,7 @@ class SkillContractTests(unittest.TestCase):
         ):
             self.assertIn(phrase, skill)
         for present in (
-            "wally-cinematic-camera-designer",
-            "wally-cinematic-performance-designer",
+            "wally-cinematic-video-prompt",
             "wally-cinematic-sound-designer",
             "THE SHOT:",
         ):
@@ -485,9 +520,8 @@ class SkillContractTests(unittest.TestCase):
         policy = self.read("wally-cinematic-sound-designer/agents/openai.yaml")
         helper = self.read("wally-cinematic-helper/SKILL.md")
         workflow = self.read("wally-cinematic-helper/references/workflow-guide.md")
-        compat = self.read("wally-cinematic-helper/references/artifact-compatibility.md")
         self.assertIn("wally-cinematic-sound-designer@2026-11-29-v1.0-post-sfx-transition", skill)
-        self.assertIn("wally-cinematic-camera-designer", skill)
+        self.assertIn("wally-cinematic-video-prompt", skill)
         self.assertIn("allow_implicit_invocation: false", policy)
         self.assertTrue((REPO / "wally-cinematic-sound-designer/scripts/render_transition.py").is_file())
         for asset in (
@@ -503,9 +537,9 @@ class SkillContractTests(unittest.TestCase):
             self.assertNotIn(leak, skill)
             self.assertNotIn(leak, transition)
         self.assertIsNone(re.search(r"(?<!wally-)(?<!wally-cinematic-)" + "sound" + r"-design\b", skill + "\n" + transition))
-        self.assertIn("wally-cinematic-sound-designer", helper)
-        self.assertIn("### wally-cinematic-sound-designer", workflow)
-        self.assertIn("wally-cinematic-sound-designer", compat)
+        self.assertIn("references/workflow-guide.md", helper)
+        self.assertIn("wally-cinematic-sound-designer", workflow)
+        self.assertIn("wally-cinematic-video-prompt", workflow)
 
     def test_render_transition_cli_and_smoke_render(self) -> None:
         script = REPO / "wally-cinematic-sound-designer/scripts/render_transition.py"
@@ -573,7 +607,7 @@ class SkillContractTests(unittest.TestCase):
             check=False,
         )
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertIn("PASS: 8 wally-cinematic-skills healthy", proc.stdout)
+        self.assertIn("PASS: 9 wally-cinematic-skills healthy", proc.stdout)
 
 
 if __name__ == "__main__":

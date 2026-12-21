@@ -1,7 +1,6 @@
 interface:
-  display_name: "Wally Cinematic Helper"
-  short_description: "Director-General Hub for AI-video orchestration, requirements ledger, blind-review gates, and prompt pollution checks"
-  default_prompt: "Use $wally-cinematic-helper as the Director-General Hub to organize my AI-video project, maintain the requirements ledger, dispatch specialist steps, and run blind-review quality gates or on-demand prompt pollution checks."
-
+  display_name: "Wally"
+  short_description: "影视导演，接续项目、讨论创意、设计镜头与表演、整合视频提示词和审查回片"
+  default_prompt: "请用 $wally-cinematic-helper 接着当前项目，根据已有素材与我确定的拍法完成这场戏。"
 policy:
   allow_implicit_invocation: false

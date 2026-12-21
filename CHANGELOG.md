@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-21
+
+- [Helper V6.0](wally-cinematic-helper/SKILL.md) 使用显示名 `Wally`，保留技术名 `wally-cinematic-helper`。从项目当前进度接续，按需求讨论、试写、修订或检查。取消强制建账、固定派工、四道盲审和自动返工。付费操作仍需明确授权。
+- [Video Prompt V1.0](wally-cinematic-video-prompt/SKILL.md) 统一镜头和表演设计。写整稿时按需使用十段式，定向修改保留原格式、时间精度与拍法。回片检查覆盖跨镜对白、听者反应和道具交接。
+- Camera V1.6 和 Performance V1.1 保留原技术名及显示名，使用同一套写稿方法。导演和两个兼容入口各自附带完整参考资料，均可独立安装。
+- 同步故事、剧本、视觉风格、白模和声音中的职责说明。保留公开版资产类型、布局板、音乐衔接脚本及素材。新增独立安装、共用资料和显式调用测试。
+
 ## 2026-12-14
 
 - 退役 `wally-cinematic-storyboard-designer`（公开模块由九项收敛为八项），移除分镜脚本输出合同与场景俯视布局 SVG 规则：将本地 3D 白模预演视频制作与定向修订完整收口至 `wally-cinematic-asset-designer` `V3.18`（`wally-cinematic-asset-designer@2026-12-14-v3.18-whitebox-previs`，统一由 `types/whitebox-video.md` 管理极简几何体与角色分色造型规范——一切画面元素尽可能用简单几何体如人类角色可用圆柱体＋球体表示以给视频模型留出充足发挥空间、不同关键人物分色识别且跨镜同色，以及通常使用 Blender 本地三维搭台制作、只搭台不改戏边界与 `<AssetID>_r<轮次>_v<版本>.mp4` 归档人审）；将按需纯文本隔离提示词污染检查收口至 `wally-cinematic-helper` `V5.2`（`wally-cinematic-helper@2026-12-14-v5.2-retire-storyboard` → `references/pollution-check.md`，剥离 `REFERENCE:`／`ACTING TASKS:`／参考图查越框与过密，不与 Gate 2 合并）。同步更新 `wally-cinematic-camera-designer`、`wally-cinematic-visual-style-extractor`、`README.md`、校验脚本与合同单测。

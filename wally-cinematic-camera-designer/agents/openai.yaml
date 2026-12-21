@@ -1,7 +1,6 @@
 interface:
   display_name: "Wally Cinematic Camera Designer"
-  short_description: "Design shots, imaging and sound, then assemble the video prompt"
-  default_prompt: "Use $wally-cinematic-camera-designer to design the camera and assemble the video prompt for this scene."
-
+  short_description: "兼容摄影入口，使用统一视频提示词方法，按要求设计镜头或整合成稿。"
+  default_prompt: "请用 $wally-cinematic-camera-designer 结合已有表演和场景设计镜头。"
 policy:
   allow_implicit_invocation: false

@@ -1,6 +1,6 @@
 ---
 name: wally-cinematic-sound-designer
-description: 仅在用户明确点名 wally-cinematic-sound-designer 或 $wally-cinematic-sound-designer 时使用。为视频剪辑和动效设计音效（sound design, SFX spotting, foley, music transition, beat alignment）。用于按画面或时间线确定音效点位、选声、编排、试配与同期声错位修复，包括快剪、定格、动作拟音、界面反馈、场景底声、悬念铺垫、两段配乐衔接和强弱拍衔接。视频生成提示词中的 AUDIO 声学空间由 wally-cinematic-camera-designer 负责；需要单独按关键词检索或下载单个 Freesound 音效时可使用外部 Freesound 检索工具或直接从 Freesound 获取；单纯讲解音频原理或音效概念时无需加载。
+description: 仅在用户明确点名 wally-cinematic-sound-designer 或 $wally-cinematic-sound-designer 时使用。为视频剪辑和动效设计音效（sound design, SFX spotting, foley, music transition, beat alignment）。用于按画面或时间线确定音效点位、选声、编排、试配与同期声错位修复，包括快剪、定格、动作拟音、界面反馈、场景底声、悬念铺垫、两段配乐衔接和强弱拍衔接。视频生成提示词中的 AUDIO 声学空间由 wally-cinematic-video-prompt 负责；需要单独按关键词检索或下载单个 Freesound 音效时可使用外部 Freesound 检索工具或直接从 Freesound 获取；单纯讲解音频原理或音效概念时无需加载。
 ---
 
 # 音效设计

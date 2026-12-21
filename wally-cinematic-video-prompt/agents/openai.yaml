@@ -1,0 +1,6 @@
+interface:
+  display_name: "Wally 视频提示词"
+  short_description: "设计镜头与表演，编写和修订视频提示词，按原稿核查声画衔接"
+  default_prompt: "使用 $wally-cinematic-video-prompt，根据现有剧本和参考素材写一份完整的视频提示词。"
+policy:
+  allow_implicit_invocation: false

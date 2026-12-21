@@ -1,33 +1,21 @@
 ---
 name: wally-cinematic-performance-designer
-description: Use only when the user explicitly requests wally-cinematic-performance-designer or $wally-cinematic-performance-designer by name. Design character performance for AI video from supplied screenplay, character and scene materials, including what each character does, wants, says, hears and how they respond, using scene events, scene direction, tactics and beats keyed to dialogue. Use for 人物表演设计, 表演设计, 表演任务, 对白表演, 互动表演, 表演修订, or 回片中的表演问题. Preserve approved story and dialogue; shots, timing and final prompt assembly belong to wally-cinematic-camera-designer.
+description: 仅在用户点名 wally-cinematic-performance-designer 或对应显示名时使用。兼容表演入口，使用统一视频提示词方法，按要求设计人物互动与台词执行。
 ---
 
-# Wally Cinematic Performance Designer
+# Wally 视频提示词
 
-根据当前材料设计人物如何行动、说话、倾听和回应。保留已确认的剧情、台词及执行决定，交付可由摄影与成像组装进最终视频提示词的表演内容。
+Version: `wally-cinematic-performance-designer@2026-12-21-v1.1-video-prompt`
 
-Version: `wally-cinematic-performance-designer@2026-10-30-v1.0-higgs-acting-fusion`
+从现有剧本、素材和已确认的拍法接着做。剧本留白由导演设计。需求明确时直接交付，整稿将摄影、表演与声音写进同一条时间线。只讨论时保留当前版本，只检查时说明依据和影响。
 
-## 按任务读取
+先确认各项决定的适用范围。某一镜的焦段、动作或照明只约束该镜，连续运镜只延续已指定的特征。沿用已确定的对白、说话人、镜号、时间精度和项目风格。用户修改一处时保留其他决定。人物和场景参考定外观，白模按指定范围参考构图、调度与运镜。参考素材与最新指示有出入时，执行最新指示，在提示词外指出差异，保留其余参考用途。
 
-| 当前任务 | 读取入口 |
-| --- | --- |
-| 新写人物表演 | [设计方法](references/acting-method.md)与[表演交付](references/performance-fields.md)；粒度见[描述粒度](references/granularity.md)。 |
-| 修订已有提示词中的表演 | 先读[表演交付](references/performance-fields.md)，保留原稿；需要重新设计时再读设计方法。 |
-| 意图或策略变化难以落成可见互动 | 按需读取[互动表演案例](references/interaction-examples.md)中对应的一例。 |
-| 写对白与声音身份 | [SPOKEN LINE 与声音身份](references/spoken-line.md)。 |
-| 回片中的表演问题 | [设计方法](references/acting-method.md#回片中的表演问题)。 |
+## 按任务选读
 
-写入提示词前按[提示词写作规则](references/prompt-writing-rules.md)检查。
+- 写完整稿时读[交付约定](references/contract.md)。沿用十段式，按需选栏目，用户指定的格式优先。根据拍法读[摄影设计](references/camera-craft.md)，有人物互动时结合[表演方法](references/acting-method.md)和[表演交付](references/performance-fields.md)。有对白读[台词](references/spoken-line.md)。
+- 局部修改沿用原稿格式，只展开相关方法。改表演用[表演交付](references/performance-fields.md)，重新设计人物互动时再读表演方法。改构图或运镜用[摄影设计](references/camera-craft.md)。只在要重排整稿或查栏目定义时打开交付约定。
+- 检查文字时直接对照委托、原稿和相邻镜头。区分可证实的矛盾、需要导演判断的取舍和要看实拍结果才能判断的效果。用户要求检查越框或过密时，核对整个运动过程、注意力和画外声，给出具体依据。查看视频时才用[回片审查](references/review.md)。
+- 具体难题按需查[互动示例](references/interaction-examples.md)、[描述粒度](references/granularity.md)、[提示词写法](references/prompt-writing-rules.md)、[光学](references/optics-anamorphic.md)或[摄影问题排查](references/camera-troubleshooting.md)。
 
-## 档位与确认
-
-按复杂程度分简单、标准、完整三档，判断方法见设计方法。完整档先交付设计说明，用户确认后再写提示词版本；动机有多种可能且会改变表演色彩时，先请用户选择。
-
-## 内容边界
-
-- 保留故事、上游 `## 作品定义`（若有，不将其元数据转写为画面物件或台词）、已确认台词及用户明确的执行决定，设计它们如何被表演出来。原创或改写台词属于 `wally-cinematic-screenplay-writer`。
-- 镜头划分、时长、时间戳、机位、灯光、成像和最终提示词组装属于 `wally-cinematic-camera-designer`；人物调度以已有分镜或白模为准。
-- 近身打斗中，人物表演负责每个人的意图、策略与情绪反应。
-- 仅在当前工作确实依赖缺失内容时指出缺口，不自动扩展任务。
+交付前对照实际改动范围，检查台词、动作、切点、视线与声音衔接。技术检查和创作认可分别记录。此入口提供文本与审查意见，付费生成另行确认。

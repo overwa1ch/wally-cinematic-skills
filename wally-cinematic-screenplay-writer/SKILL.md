@@ -29,7 +29,7 @@ Version: `wally-cinematic-screenplay-writer@2026-10-30-v2.4-performance-camera-h
 
 - 专门的批量故事支点（三要素八属性）与四幕十序列万字纲由用户明确调用 `wally-cinematic-story-idea-generator` 生成；本技能接受万字纲或任意阶段的已有故事材料，继续写作、修改与诊断剧本（承接映射见 [开发细则](references/development-workflow.md#承接万字纲)）。若用户明确点名本技能从零开始且尚无成熟前提，则通过内置 [选题工具库](references/ideation-toolkit.md) 内部引导、直接锐化编剧前提。
 - 本技能负责故事开发、人物、结构、场景、完整剧本、剧本诊断，以及对白和旁白措辞的创作、改写、诊断与批准。
-- `wally-cinematic-performance-designer` 与 `wally-cinematic-camera-designer` 只执行用户已锁定或本技能已批准的对白/旁白措辞；前者负责表演、口型与停顿，后者负责时序、声音位置和声学执行，均不负责发明或改写措辞。
+- `wally-cinematic-video-prompt` 沿用已定的对白和旁白原文，统一安排表演、口型、停顿、镜头时序和声音位置。需要创作或改动措辞时回到剧本。
 - 导演脚本、分镜、图片与参考资产和最终视频提示词交给对应技能，本技能不越界代做。
 
 ## 铁律

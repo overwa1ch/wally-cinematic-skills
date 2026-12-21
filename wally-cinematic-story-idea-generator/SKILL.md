@@ -3,7 +3,7 @@ name: wally-cinematic-story-idea-generator
 description: >-
   根据已有题材、世界观或材料，生成故事支点（灵感／创意），或将选定方向展开为以具体事件和行动组织的万字纲。
   仅在用户明确点名 wally-cinematic-story-idea-generator、$wally-cinematic-story-idea-generator 或“故事灵感生成器”并要求使用时触发。
-  未点名本技能的普通创作请求不触发。完整剧本、场景正文、对白与分镜脚本由对应技能负责。
+  未点名本技能的普通创作请求不触发。完整剧本、场景正文、对白由编剧处理，镜头与表演设计由视频提示词方法承接。
 ---
 
 # 故事灵感生成器

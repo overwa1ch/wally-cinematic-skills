@@ -68,10 +68,9 @@ Never leave abstract adjectives (`cinematic`, `premium`, `dreamy`, `authentic`, 
   - `wally-cinematic-story-idea-generator` — story pivots & ~10k event-action outlines
   - `wally-cinematic-screenplay-writer` — screenplays, scene logic, dialogue & voiceover wording
   - `wally-cinematic-asset-designer` — reusable image assets (`Cxx`/`Gxx`/`CSxx`/`Pxx`/`Pxx-state`/`Sxx`), optional dynamic character video (`Cxx-ref`), local 3D whitebox previs videos & visual specs (`WBxx`)
-  - `wally-cinematic-performance-designer` — character performance, intentions, tactics, beats & dialogue delivery
-  - `wally-cinematic-camera-designer` — shot framing, camera movement, lighting, imaging look, sound space & final video-prompt assembly
+  - `wally-cinematic-video-prompt` — camera and performance design, dialogue delivery, sound space, prompt assembly and footage review
   - `wally-cinematic-sound-designer` — post-production SFX spotting, cue auditioning, synced-audio repair & music transitions
-  - `wally-cinematic-helper` — cross-module guidance, workflow recommendations, on-demand prompt pollution checks & artifact compatibility checks
+  - `wally-cinematic-helper` — Wally directs the project and integrates creative decisions and deliverables
 - **Downstream handoff mapping**:
   - Into `wally-cinematic-asset-designer`: omit style prose whenever a style reference image is bound; never add Style blocks to `Cxx`/`Gxx`/`CSxx` character sheets. (Inspecting supplied reference images here is for style extraction only, distinct from `wally-cinematic-asset-designer`'s ban on Agent visual review of generated asset outputs.)
-  - Into `wally-cinematic-camera-designer`: split extracted rules across `STYLE:` (imaging/palette/overall finish), `LIGHT:` (light sources/atmosphere), and `THE SHOT:` (per-shot readable surface/material texture).
+  - Into `wally-cinematic-video-prompt`: split extracted rules across `STYLE:` (imaging/palette/overall finish), `LIGHT:` (light sources/atmosphere), and `THE SHOT:` (per-shot readable surface/material texture).

@@ -11,44 +11,34 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 
+if __package__:
+    from .sync_video_prompt import ALIASES, HELPER, REFERENCES, VIDEO, check_copies
+else:
+    from sync_video_prompt import ALIASES, HELPER, REFERENCES, VIDEO, check_copies
+
 
 SKILLS = {
+    VIDEO: "wally-cinematic-video-prompt@2026-12-21-v1.0-unified-prompt",
     "wally-cinematic-story-idea-generator": "wally-cinematic-story-idea-generator@2026-09-19-v1.2-four-act-ten-sequences",
-    "wally-cinematic-helper": "wally-cinematic-helper@2026-12-14-v5.2-retire-storyboard",
+    "wally-cinematic-helper": "wally-cinematic-helper@2026-12-21-v6.0-director",
     "wally-cinematic-screenplay-writer": "wally-cinematic-screenplay-writer@2026-10-30-v2.4-performance-camera-handoff",
     "wally-cinematic-asset-designer": "wally-cinematic-asset-designer@2026-12-14-v3.18-whitebox-previs",
-    "wally-cinematic-camera-designer": "wally-cinematic-camera-designer@2026-10-30-v1.5-conditional-flare",
-    "wally-cinematic-performance-designer": "wally-cinematic-performance-designer@2026-10-30-v1.0-higgs-acting-fusion",
+    "wally-cinematic-camera-designer": "wally-cinematic-camera-designer@2026-12-21-v1.6-video-prompt",
+    "wally-cinematic-performance-designer": "wally-cinematic-performance-designer@2026-12-21-v1.1-video-prompt",
     "wally-cinematic-visual-style-extractor": "wally-cinematic-visual-style-extractor@2026-09-14-v1.7-optional-artifacts",
     "wally-cinematic-sound-designer": "wally-cinematic-sound-designer@2026-11-29-v1.0-post-sfx-transition",
 }
 
 README_VERSIONS = {
+    VIDEO: "V1.0",
     "wally-cinematic-story-idea-generator": "V1.2",
-    "wally-cinematic-helper": "V5.2",
+    "wally-cinematic-helper": "V6.0",
     "wally-cinematic-screenplay-writer": "V2.4",
     "wally-cinematic-asset-designer": "V3.18",
-    "wally-cinematic-camera-designer": "V1.5",
-    "wally-cinematic-performance-designer": "V1.0",
+    "wally-cinematic-camera-designer": "V1.6",
+    "wally-cinematic-performance-designer": "V1.1",
     "wally-cinematic-visual-style-extractor": "V1.7",
     "wally-cinematic-sound-designer": "V1.0",
-}
-
-# Byte-identical copies that let each skill work standalone.
-SYNCED_COPIES = {
-    "references/granularity.md": (
-        "wally-cinematic-camera-designer",
-        "wally-cinematic-performance-designer",
-    ),
-    "references/spoken-line.md": (
-        "wally-cinematic-camera-designer",
-        "wally-cinematic-performance-designer",
-    ),
-    "references/prompt-writing-rules.md": (
-        "wally-cinematic-camera-designer",
-        "wally-cinematic-performance-designer",
-        "wally-cinematic-asset-designer",
-    ),
 }
 
 IGNORED_NAMES = {".DS_Store", ".git", "__pycache__"}
@@ -313,6 +303,7 @@ def check_public_safety(root: Path, errors: list[str], *, skills_only: bool = Fa
         "wally-cinematic-" + "action-designer",
         "higgsfield-" + "fight-scene",
         "wally-cinematic-" + "fight-scene",
+        "近身打斗技能",
         "wally-" + "storyboard-designer",
         "wally-cinematic-" + "storyboard-designer",
     )
@@ -342,44 +333,35 @@ def check_retired_unit_absent(
 
 
 def check_module_contracts(skills: Path, errors: list[str]) -> None:
-    helper_root = skills / "wally-cinematic-helper"
+    helper_root = skills / HELPER
     helper = (helper_root / "SKILL.md").read_text(encoding="utf-8")
-    helper_workflow = (helper_root / "references/workflow-guide.md").read_text(encoding="utf-8")
-    for ref_name in (
-        "workflow-guide.md",
-        "requirements-ledger.md",
-        "blind-review-gates.md",
-        "pollution-check.md",
-        "artifact-compatibility.md",
-        "fallback-advisor-mode.md",
-    ):
+    for ref_name in ("workflow-guide.md", "production.md", "video-prompt.md"):
         if f"references/{ref_name}" not in helper or not (helper_root / "references" / ref_name).is_file():
-            fail(errors, f"Helper V5.2 reference is missing or undiscoverable: {ref_name}")
-    if (helper_root / "references/sync-provenance.md").exists():
-        fail(errors, "Helper V5.2 must not include private sync-provenance.md in public repo")
-    if "route 3D staging, geometry, or blocking-alignment fixes to `wally-cinematic-asset-designer`" not in helper_workflow:
-        fail(errors, "Helper does not route whitebox 3D staging fixes to Asset Designer")
-    if "route camera-angle, framing, or shot-design changes to `wally-cinematic-camera-designer`" not in helper_workflow:
-        fail(errors, "Helper does not route whitebox shot-design changes to Camera Designer")
-    if "When the updated specialist deliverable returns" not in helper_workflow:
-        fail(errors, "Helper can approve before the specialist returns an updated deliverable")
-    if "Do not author or revise any specialist product." not in helper:
-        fail(errors, "Helper specialist-product boundary is missing")
-    if "integrate every named shot-design revision" in helper_workflow:
-        fail(errors, "Helper still claims specialist shot-design revision work")
-    pollution_path = helper_root / "references/pollution-check.md"
-    if pollution_path.is_file():
-        pollution_text = pollution_path.read_text(encoding="utf-8")
-        for pollution_token in ("越框", "过密", "REFERENCE:", "ACTING TASKS:", "Gate 2", "wally-cinematic-camera-designer"):
-            if pollution_token not in pollution_text:
-                fail(errors, f"Helper V5.2 pollution-check contract missing: {pollution_token}")
-    gates_text = (helper_root / "references/blind-review-gates.md").read_text(encoding="utf-8")
-    for gate_token in ("Gate 1", "Gate 2", "Gate 3", "Gate 4", "裁坏帧", "后期修", "改稿重拍且保留旧版"):
-        if gate_token not in gates_text:
-            fail(errors, f"Helper V5.2 blind-review gates missing: {gate_token}")
-    ledger_text = (helper_root / "references/requirements-ledger.md").read_text(encoding="utf-8")
-    if "《有效要求清单》" not in ledger_text or "REQ-001" not in ledger_text:
-        fail(errors, "Helper V5.2 requirements ledger contract is missing")
+            fail(errors, f"Helper reference is missing or undiscoverable: {ref_name}")
+    for retired in ("requirements-ledger.md", "blind-review-gates.md", "pollution-check.md",
+                    "artifact-compatibility.md", "fallback-advisor-mode.md", "sync-provenance.md"):
+        if (helper_root / "references" / retired).exists() or retired in helper:
+            fail(errors, f"Helper retains retired reference: {retired}")
+    for role in ("wally-cinematic-asset-designer", VIDEO, "wally-cinematic-sound-designer"):
+        if role not in (helper_root / "references/workflow-guide.md").read_text(encoding="utf-8"):
+            fail(errors, f"Helper workflow missing role: {role}")
+    if "明确授权" not in (helper_root / "references/production.md").read_text(encoding="utf-8"):
+        fail(errors, "Helper must retain explicit authorization for paid generation")
+    for path in iter_skill_files(skills):
+        if path.suffix not in (".md", ".yaml"):
+            continue
+        body = path.read_text(encoding="utf-8")
+        owner = path.relative_to(skills).parts[0]
+        for alias in ALIASES:
+            if alias in body and owner != alias:
+                fail(errors, f"{path}: route work to {VIDEO}, not the legacy alias {alias}")
+        if "分镜技能" in body:
+            fail(errors, f"{path}: retired storyboard handoff")
+    try:
+        errors.extend(check_copies(skills.resolve()))
+    except (OSError, ValueError) as exc:
+        fail(errors, str(exc))
+
     screenplay_root = skills / "wally-cinematic-screenplay-writer"
     screenplay = (screenplay_root / "SKILL.md").read_text(encoding="utf-8")
     development_path = screenplay_root / "references/development-workflow.md"
@@ -614,9 +596,9 @@ def check_module_contracts(skills: Path, errors: list[str]) -> None:
 
     if not all(
         token in screenplay
-        for token in ("wally-cinematic-performance-designer", "wally-cinematic-camera-designer", "已批准")
+        for token in (VIDEO, "对白和旁白原文", "改动措辞时回到剧本")
     ):
-        fail(errors, "Screenplay dialogue ownership boundary with Performance and Camera is missing")
+        fail(errors, "Screenplay dialogue ownership boundary with Video Prompt is missing")
 
     clarification_contexts = [
         screenplay[max(0, match.start() - 100):match.end() + 320]
@@ -632,17 +614,14 @@ def check_module_contracts(skills: Path, errors: list[str]) -> None:
     ):
         fail(errors, "Screenplay lacks the 1-3 / 3-5 minute narrative clarification rule")
 
-    # Prose health is reviewed semantically. Retired output templates must not
-    # be kept alive by checks for their exact field or timecode sentences.
-    camera_root = skills / "wally-cinematic-camera-designer"
-    camera_entry = (camera_root / "SKILL.md").read_text(encoding="utf-8")
-    for reference in (
-        "contract.md", "camera-craft.md", "optics-anamorphic.md",
-        "camera-troubleshooting.md", "review.md", "granularity.md",
-        "spoken-line.md", "prompt-writing-rules.md",
-    ):
-        if f"references/{reference}" not in camera_entry:
-            fail(errors, f"Camera task reference is not discoverable: {reference}")
+    camera_root = skills / VIDEO
+    entry = (camera_root / "SKILL.md").read_text(encoding="utf-8")
+    for reference in REFERENCES:
+        if f"references/{reference}" not in entry:
+            fail(errors, f"Video Prompt reference is not discoverable: {reference}")
+    for phrase in ("只检查时", "局部修改沿用原稿格式", "按需选栏目", "用户指定的格式优先", "付费生成另行确认"):
+        if phrase not in entry:
+            fail(errors, f"Video Prompt is missing: {phrase}")
     camera_contract = (camera_root / "references/contract.md").read_text(encoding="utf-8")
     sections = re.search(r"## 段落与顺序.*?```text\n(.*?)```", camera_contract, re.DOTALL)
     expected_sections = (
@@ -655,55 +634,40 @@ def check_module_contracts(skills: Path, errors: list[str]) -> None:
         fail(errors, "Camera contract must declare the ten prompt sections in order")
     for phrase in (
         "白模视频只参考大致运镜、人物调度和分镜构图",
-        "逐拍表演只在 THE SHOT 出现一次",
+        "镜头专属参数仅在原本指定的镜头生效",
         "### 组装检查",
-        "分镜已给出的机位、景别与朝向写进对应 SHOT",
+        "分镜给出的机位、景别与朝向已写进对应 SHOT",
         "**地点空间：**",
         "绑定场景参考时",
-        "默认使用 2.39:1 变形宽银幕胶片观感",
-        "默认只用于没有方向的时候",
+        "画幅按项目需要选用",
+        "项目选择下列风格时",
+        "沿用已确认的时间精度和帧边界",
         "画面里有明亮的实际光源时",
     ):
         if phrase not in camera_contract:
             fail(errors, f"Camera contract is missing: {phrase}")
 
-    for phrase in (
-        "wally-cinematic-asset-designer",
-        "wally-cinematic-sound-designer",
-        "白模预演视频",
-        "作品定义",
-    ):
-        if phrase not in camera_entry:
-            fail(errors, f"Camera entry is missing specialist boundary: {phrase}")
     camera_troubleshooting = (camera_root / "references/camera-troubleshooting.md").read_text(encoding="utf-8")
     if "对应视角素材" in camera_troubleshooting:
         fail(errors, "Camera troubleshooting retains retired multi-angle phrase")
-    for forbidden_style in ("MEGA-REAL", "NOBODY can tell", "不写汗液、汗湿描写"):
+    for forbidden_style in ("默认使用 2.39:1", "MEGA-REAL", "NOBODY can tell", "不写汗液、汗湿描写"):
         if forbidden_style in camera_contract:
             fail(errors, f"Camera contract retains deprecated phrase: {forbidden_style}")
     camera_granularity = (camera_root / "references/granularity.md").read_text(encoding="utf-8")
     if "仅在剧情或用户明确要求时写入" not in camera_granularity:
         fail(errors, "Camera granularity lacks conditional sweat-detail wording")
 
-    performance_root = skills / "wally-cinematic-performance-designer"
-    performance_entry = (performance_root / "SKILL.md").read_text(encoding="utf-8")
-    for reference in (
-        "acting-method.md", "performance-fields.md", "granularity.md",
-        "interaction-examples.md", "spoken-line.md", "prompt-writing-rules.md",
-    ):
-        if f"references/{reference}" not in performance_entry:
-            fail(errors, f"Performance task reference is not discoverable: {reference}")
-    if "完整档先交付设计说明" not in performance_entry:
-        fail(errors, "Performance entry lacks the full-tier design-note confirmation")
-    if "作品定义" not in performance_entry:
-        fail(errors, "Performance entry is missing ## 作品定义 inheritance")
-    performance_fields = (performance_root / "references/performance-fields.md").read_text(encoding="utf-8")
-    if "逐拍表演只出现在 THE SHOT 的时间段里" not in performance_fields:
-        fail(errors, "Performance delivery repeats beats outside THE SHOT")
+    fields = (camera_root / "references/performance-fields.md").read_text(encoding="utf-8")
+    if "逐拍表演直接写入 THE SHOT" not in fields or "已有明确要求时直接交稿" not in fields:
+        fail(errors, "Performance delivery must support direct revisions in THE SHOT")
+    review = (camera_root / "references/review.md").read_text(encoding="utf-8")
+    for phrase in ("跨切点对白", "交接道具", "听者反应"):
+        if phrase not in review:
+            fail(errors, f"Video review coverage missing: {phrase}")
 
     sound_root = skills / "wally-cinematic-sound-designer"
     sound_entry = (sound_root / "SKILL.md").read_text(encoding="utf-8")
-    for token in ("references/cues.md", "references/examples.md", "references/music-transition.md", "wally-cinematic-camera-designer"):
+    for token in ("references/cues.md", "references/examples.md", "references/music-transition.md", VIDEO):
         if token not in sound_entry:
             fail(errors, f"Sound designer entry is missing: {token}")
     sound_transition = (sound_root / "references/music-transition.md").read_text(encoding="utf-8")
@@ -745,17 +709,6 @@ def check_module_contracts(skills: Path, errors: list[str]) -> None:
         if (skills / retired).exists():
             fail(errors, f"Retired skill directory remains active: {retired}")
 
-    for relative, owners in SYNCED_COPIES.items():
-        digests = {}
-        for owner in owners:
-            path = skills / owner / relative
-            if not path.is_file():
-                fail(errors, f"Synced copy is missing: {owner}/{relative}")
-            else:
-                digests[owner] = sha256(path)
-        if len(set(digests.values())) > 1:
-            fail(errors, f"Synced copies differ for {relative}: {sorted(digests)}")
-
     for retired in (
         "references/preview.md",
         "templates/preview-prompt.md",
@@ -777,7 +730,7 @@ def check_module_contracts(skills: Path, errors: list[str]) -> None:
         "Blender",
         "本地三维搭台",
         "只搭台",
-        "wally-cinematic-camera-designer",
+        VIDEO,
         "<AssetID>_r<轮次>_v<版本>.mp4",
     ):
         if wb_phrase not in whitebox_doc:
@@ -824,6 +777,8 @@ def check_module_contracts(skills: Path, errors: list[str]) -> None:
 
     visual_skill = (skills / "wally-cinematic-visual-style-extractor/SKILL.md").read_text(encoding="utf-8")
     visual_templates = (skills / "wally-cinematic-visual-style-extractor/references/style-extraction-templates.md").read_text(encoding="utf-8")
+    if VIDEO not in visual_skill:
+        fail(errors, "Visual Style needs a Video Prompt handoff")
     if "## Boundaries" not in visual_skill:
         fail(errors, "Visual Style boundaries section is missing")
     for phrase in (
