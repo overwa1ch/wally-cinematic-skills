@@ -22,7 +22,7 @@ SKILLS = {
     "wally-cinematic-story-idea-generator": "wally-cinematic-story-idea-generator@2026-09-19-v1.2-four-act-ten-sequences",
     "wally-cinematic-helper": "wally-cinematic-helper@2026-12-21-v6.0-director",
     "wally-cinematic-screenplay-writer": "wally-cinematic-screenplay-writer@2026-10-30-v2.4-performance-camera-handoff",
-    "wally-cinematic-asset-designer": "wally-cinematic-asset-designer@2026-12-14-v3.18-whitebox-previs",
+    "wally-cinematic-asset-designer": "wally-cinematic-asset-designer@2026-12-25-v3.19-asset-toolbox",
     "wally-cinematic-camera-designer": "wally-cinematic-camera-designer@2026-12-21-v1.6-video-prompt",
     "wally-cinematic-performance-designer": "wally-cinematic-performance-designer@2026-12-21-v1.1-video-prompt",
     "wally-cinematic-visual-style-extractor": "wally-cinematic-visual-style-extractor@2026-09-14-v1.7-optional-artifacts",
@@ -34,7 +34,7 @@ README_VERSIONS = {
     "wally-cinematic-story-idea-generator": "V1.2",
     "wally-cinematic-helper": "V6.0",
     "wally-cinematic-screenplay-writer": "V2.4",
-    "wally-cinematic-asset-designer": "V3.18",
+    "wally-cinematic-asset-designer": "V3.19",
     "wally-cinematic-camera-designer": "V1.6",
     "wally-cinematic-performance-designer": "V1.1",
     "wally-cinematic-visual-style-extractor": "V1.7",
@@ -321,6 +321,7 @@ def check_retired_unit_absent(
 ) -> None:
     """Prevent the removed intermediate story-unit vocabulary from returning."""
     files = iter_skill_files(root) if skills_only else iter_files(root)
+    blender_kwarg = re.compile(r"\b(?:u_|v_)?" + RETIRED_UNIT_FRAGMENT + r"ments=")
     for path in files:
         relative = path.relative_to(root).as_posix()
         if RETIRED_UNIT_FRAGMENT in relative.casefold():
@@ -328,6 +329,8 @@ def check_retired_unit_absent(
         if path.suffix.lower() not in TEXT_SUFFIXES and path.name not in TEXT_FILENAMES:
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
+        if relative.endswith("wally-cinematic-asset-designer/scripts/whitebox.py"):
+            text = blender_kwarg.sub("", text)
         if RETIRED_UNIT_FRAGMENT in text.casefold():
             fail(errors, f"retired story-unit token remains in file: {relative}")
 
@@ -711,69 +714,78 @@ def check_module_contracts(skills: Path, errors: list[str]) -> None:
 
     for retired in (
         "references/preview.md",
+        "references/codex-image-generation.md",
         "templates/preview-prompt.md",
         "examples/preview-documentary.md",
         "types/multi-angle.md",
         "types/multi-angle-2x2.md",
+        "types/csxx.md",
+        "types/pxx-state.md",
+        "assets/pxx-layout-board.png",
+        "assets/pxx-layout-board.svg",
     ):
         if (skills / "wally-cinematic-asset-designer" / retired).exists():
             fail(errors, f"Asset retains retired resource {retired}")
 
     asset_root = skills / "wally-cinematic-asset-designer"
+    asset_entry = (asset_root / "SKILL.md").read_text(encoding="utf-8")
+    for heading in ("### 角色与生物", "### 场景与空间", "### 道具", "### 场次预演与单帧"):
+        if heading not in asset_entry:
+            fail(errors, f"Asset V3.19 category heading missing: {heading}")
     whitebox_doc = (asset_root / "types/whitebox-video.md").read_text(encoding="utf-8")
     for wb_phrase in (
-        "尽可能用简单的几何体表示",
-        "圆柱体",
-        "球体",
-        "发挥空间",
-        "不同关键人物用不同颜色区分",
+        "圆柱",
+        "球",
+        "不同纯色",
         "Blender",
-        "本地三维搭台",
-        "只搭台",
-        VIDEO,
-        "<AssetID>_r<轮次>_v<版本>.mp4",
+        "../scripts/whitebox.py",
+        "Blocking",
+        "无音轨",
     ):
         if wb_phrase not in whitebox_doc:
-            fail(errors, f"Asset V3.18 whitebox previs contract is missing: {wb_phrase}")
+            fail(errors, f"Asset V3.19 whitebox previs contract is missing: {wb_phrase}")
+    if not (asset_root / "scripts/whitebox.py").is_file():
+        fail(errors, "Asset V3.19 Blender helper scripts/whitebox.py is missing")
     asset_policy_text = (asset_root / "agents/openai.yaml").read_text(encoding="utf-8")
-    if "local 3D whitebox previs videos" not in asset_policy_text:
-        fail(errors, "Asset V3.18 openai.yaml is missing local 3D whitebox previs videos")
-    for board in ("assets/cxx-layout-board.png", "assets/pxx-layout-board.png"):
-        board_path = asset_root / board
-        if not board_path.is_file() or board_path.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n":
-            fail(errors, f"Asset V3.17 PNG layout board missing or invalid: {board}")
-    for rel in (
-        "types/cxx.md",
-        "types/dynamic-character-video.md",
-        "templates/dynamic-character-reference-10s.txt",
-        "assets/cxx-layout-board.svg",
+    for policy_phrase in (
+        "voice references",
+        "dynamic character/prop references",
+        "local 3D whitebox previs videos",
     ):
-        rel_text = (asset_root / rel).read_text(encoding="utf-8")
-        for retired_phrase in ("颈部水平裁切", "颈部裁切", "无头正面", "左栏露头", "左栏露出头部"):
-            if retired_phrase in rel_text:
-                fail(errors, f"Asset V3.17 retains retired headless phrase {retired_phrase!r} in {rel}")
+        if policy_phrase not in asset_policy_text:
+            fail(errors, f"Asset V3.19 openai.yaml is missing {policy_phrase}")
+    cxx_board = asset_root / "assets/cxx-layout-board.png"
+    if not cxx_board.is_file() or cxx_board.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n":
+        fail(errors, "Asset V3.19 PNG layout board missing or invalid: assets/cxx-layout-board.png")
+    cxx_svg = (asset_root / "assets/cxx-layout-board.svg").read_text(encoding="utf-8")
+    if "中性人台三栏布局参考底板" not in cxx_svg or "stroke-dasharray" in cxx_svg:
+        fail(errors, "Asset V3.19 cxx-layout-board.svg must be the borderless mannequin board")
     if (asset_root / "templates/dynamic-character-reference-10s 2.txt").exists():
         fail(errors, "Asset retains duplicate dynamic-character-reference-10s 2.txt")
 
-    prop_state = asset_root / "types/pxx-state.md"
-    if not prop_state.is_file():
-        fail(errors, "Static Pxx-state contract is missing")
+    contracts_text = (asset_root / "references/contracts.md").read_text(encoding="utf-8")
+    for phrase in ("单一状态图", "新状态替代而非叠加基础图", "均匀柔和的摄影棚参考光"):
+        if phrase not in contracts_text:
+            fail(errors, f"Asset V3.19 contracts.md missing: {phrase}")
+    exec_doc = (asset_root / "references/image-generation-execution.md").read_text(encoding="utf-8")
+    if "<主编号>[_<状态>][-ref]_r<轮次>_v<版本>.<ext>" not in exec_doc:
+        fail(errors, "Asset V3.19 image-generation-execution.md missing unified filename pattern")
+    voxx_doc = asset_root / "types/voxx.md"
+    if not voxx_doc.is_file():
+        fail(errors, "Asset V3.19 VOxx voice reference contract is missing")
     else:
-        state_text = prop_state.read_text(encoding="utf-8")
-        labels = (
-            "**参考绑定**", "**目标状态**", "**状态变化**",
-            "**保持不变**", "**材质与物理表现**",
-        )
-        positions = [state_text.find(label) for label in labels]
-        if any(position < 0 for position in positions) or positions != sorted(positions):
-            fail(errors, "Static Pxx-state core fields are missing or out of order")
-        for phrase in (
-            "一个已批准基础 `Pxx`", "缺图时指出缺失并停止",
-            "仅在用户明确要求草案", "画面只呈现一个目标状态",
-            "每个目标状态单做一张主视图",
-        ):
-            if phrase not in state_text:
-                fail(errors, f"Static Pxx-state contract is missing: {phrase}")
+        voxx_text = voxx_doc.read_text(encoding="utf-8")
+        for phrase in ("12–20 秒", "纯净干声", "wally-cinematic-sound-designer"):
+            if phrase not in voxx_text:
+                fail(errors, f"Asset V3.19 VOxx contract missing: {phrase}")
+    pxx_ref_doc = asset_root / "types/pxx-ref.md"
+    if not pxx_ref_doc.is_file():
+        fail(errors, "Asset V3.19 Pxx-ref dynamic prop contract is missing")
+    else:
+        pxx_ref_text = pxx_ref_doc.read_text(encoding="utf-8")
+        for phrase in ("5–10 秒", "P01_damaged-ref", "驱动方式"):
+            if phrase not in pxx_ref_text:
+                fail(errors, f"Asset V3.19 Pxx-ref contract missing: {phrase}")
 
     visual_skill = (skills / "wally-cinematic-visual-style-extractor/SKILL.md").read_text(encoding="utf-8")
     visual_templates = (skills / "wally-cinematic-visual-style-extractor/references/style-extraction-templates.md").read_text(encoding="utf-8")

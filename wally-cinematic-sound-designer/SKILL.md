@@ -1,6 +1,6 @@
 ---
 name: wally-cinematic-sound-designer
-description: 仅在用户明确点名 wally-cinematic-sound-designer 或 $wally-cinematic-sound-designer 时使用。为视频剪辑和动效设计音效（sound design, SFX spotting, foley, music transition, beat alignment）。用于按画面或时间线确定音效点位、选声、编排、试配与同期声错位修复，包括快剪、定格、动作拟音、界面反馈、场景底声、悬念铺垫、两段配乐衔接和强弱拍衔接。视频生成提示词中的 AUDIO 声学空间由 wally-cinematic-video-prompt 负责；需要单独按关键词检索或下载单个 Freesound 音效时可使用外部 Freesound 检索工具或直接从 Freesound 获取；单纯讲解音频原理或音效概念时无需加载。
+description: 仅在用户明确点名 wally-cinematic-sound-designer 或 $wally-cinematic-sound-designer 时使用。为视频剪辑和动效设计音效（sound design, SFX spotting, foley, music transition, beat alignment）。用于按画面或时间线确定音效点位、选声、编排、试配与同期声错位修复，包括快剪、定格、动作拟音、界面反馈、场景底声、悬念铺垫、两段配乐衔接和强弱拍衔接。前期跨镜锁定角色或画外旁白音色的纯净干声参考样本（VOxx）由 wally-cinematic-asset-designer 负责，本技能负责后期动作拟音、场景底声、设计音效、配乐衔接与同期声修复。视频生成提示词中的 AUDIO 声学空间由 wally-cinematic-video-prompt 负责；需要单独按关键词检索或下载单个 Freesound 音效时可使用外部 Freesound 检索工具或直接从 Freesound 获取；单纯讲解音频原理或音效概念时无需加载。
 ---
 
 # 音效设计
@@ -23,7 +23,7 @@ Version: `wally-cinematic-sound-designer@2026-11-29-v1.0-post-sfx-transition`
 ## 选声与试配
 
 - 把动作、材质、速度、强弱和尾音翻成搜索词。先用项目里已选或已有的素材。需要从 Freesound 找素材时，使用可用的外部 Freesound 检索工具或人工从 Freesound 获取素材，并记录来源 URL 与许可信息（若工具或页面默认提供试听 MP3，在最终无损交付前先确认是否从来源页替换为原始无损文件）。
-- 需要用户选声时，把涉及的点位一次找齐，按点位提供少量可单独播放的候选。每条说明它在这个镜头的用途。制作 A/B 时用同一段画面和接近的试听电平，一次改一个声音或一个落点。用户选择后再合回画面复听。
+- 需要用户对后期音效或成片旁白试配做选声时，把涉及的点位一次找齐，按点位提供少量可单独播放的候选，每条说明它在这个镜头的用途；前期跨镜锁定角色或旁白音色的纯净干声（`VOxx`）选型归 `wally-cinematic-asset-designer`。制作 A/B 时用同一段画面和接近的试听电平，一次改一个声音或一个落点。用户选择后再合回画面复听。
 - 用户要求试配时，用当前可编辑时间线或适当的本地工具，分开保留同期声、设计音效和配乐。把声音中最明显的位置对准动作，再调长度、尾音和电平。先听是否与对白、原声或配乐争抢，再选择降低那一层、缩掉尾音或给关键动作留空。需要多轮时，保存独立版本或分轨。
 - 原声与画面错位时，先核对同期声的源素材版本和剪入点。可用正确源段时，从对应镜头换回；接缝根据空间或动作连续性短淡化。只有合成音轨时，先判断能否保留原本需要的声音，再决定单独交音效轨还是做整段试听。
 

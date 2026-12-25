@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-25
+
+- [Asset V3.19](wally-cinematic-asset-designer/SKILL.md) 重构为四大资产能力分类：角色与生物（`Cxx`/`Gxx`/`VOxx`/`Cxx-ref`）、场景与空间（`Sxx`）、道具（`Pxx`/`Pxx-ref`）、场次预演与单帧（`WBxx`、单幅效果图）。新增独立角色声音干声参考 `VOxx`（[voxx.md](wally-cinematic-asset-designer/types/voxx.md)）、动态道具参考 `Pxx-ref`（[pxx-ref.md](wally-cinematic-asset-designer/types/pxx-ref.md)）与本地 Blender 几何校验脚本（[whitebox.py](wally-cinematic-asset-designer/scripts/whitebox.py)）。
+- 统一跨镜持续状态派生规则为 `<主编号>_<状态>` 单状态隔离（替代独立 `CSxx`/`Pxx-state` 页）；`Cxx`、`Sxx`、`Pxx` 明确时间充裕时的拆分路线与时间紧张时的一步直出路线；重绘无边框中性人台[角色三栏布局图](wally-cinematic-asset-designer/assets/cxx-layout-board.png)（左栏颈中无头正面全身、中栏严格 0° 带头背面、右栏微 3/4 肖像，保留弱模型带头回退），移除不再需要的道具布局板，将生图与归档入口统一为平台中立的[生图与归档](wally-cinematic-asset-designer/references/image-generation-execution.md)，并收紧资产分级检查协议。
+- 同步下游与导演规范：Video Prompt（及 Camera / Performance 兼容入口与 Helper 随包副本）对齐 `VOxx`、`Pxx-ref`、`<主编号>_<状态>` 单状态隔离与三栏/棚底/转台防渗入核验；Visual Style 明确戏剧光影与环境色仅入 `Sxx`/单幅效果图而不覆盖写实角色与道具页的均匀棚拍光与中性灰底；Sound Designer 与 Helper 补齐前期 `VOxx` 纯净干声归资产、后期拟音/配乐归声音的职责边界。
+
 ## 2026-12-21
 
 - [Helper V6.0](wally-cinematic-helper/SKILL.md) 使用显示名 `Wally`，保留技术名 `wally-cinematic-helper`。从项目当前进度接续，按需求讨论、试写、修订或检查。取消强制建账、固定派工、四道盲审和自动返工。付费操作仍需明确授权。

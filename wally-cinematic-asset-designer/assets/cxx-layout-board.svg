@@ -1,60 +1,307 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 900" width="1600" height="900">
-  <!-- Cxx 基础角色资产页布局板：左栏=完整带头正面全身,中栏=严格0°带头纯背面全身(左中双栏同尺度且头顶、肩线与脚底三对齐),右栏=大幅面部及正面细节特写。仅作构图参考,可直接附配套 assets/cxx-layout-board.png;调用方式见 references/codex-image-generation.md。 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <!-- Cxx 16:9 无缝无边框中性人台三栏布局参考底板（底色 #555555）：左栏正面颈中水平裁切全身 | 中栏严格 0° 带头纯背面全身 | 右栏微 3/4 无五官头肩人台肖像（约 27.6% 宽） -->
   <defs>
-    <clipPath id="front-crop"><rect x="50" y="50" width="360" height="800"/></clipPath>
-    <clipPath id="back-crop"><rect x="440" y="50" width="360" height="800"/></clipPath>
-    <clipPath id="portrait-crop"><rect x="830" y="50" width="720" height="800"/></clipPath>
-    <g id="body-lower" fill="#a8a8a8">
-      <path d="M -26 212 L 26 212 L 76 225 Q 92 232 95 258 L 106 375 L 114 468 L 115 510 L 103 526 L 93 506 L 93 468 L 83 375 L 68 286 L 63 345 L 54 405 L 66 465 L 63 595 L 55 775 L 64 802 L 64 815 L 14 815 L 14 795 L 18 775 L 16 600 L 10 486 L -10 486 L -16 600 L -18 775 L -14 795 L -14 815 L -64 815 L -64 802 L -55 775 L -63 595 L -66 465 L -54 405 L -63 345 L -68 286 L -83 375 L -93 468 L -93 506 L -103 526 L -115 510 L -114 468 L -106 375 L -95 258 Q -92 232 -76 225 L -26 212 Z"/>
-    </g>
+    <!-- 性别中立着衣人台柔和体积渐变（无描边、无裸露肌肉/锁骨、无假五官裂隙） -->
+    <linearGradient id="form-front" x1="0.16" y1="0.04" x2="0.86" y2="0.92">
+      <stop offset="0%" stop-color="#8A8A8A"/>
+      <stop offset="52%" stop-color="#808080"/>
+      <stop offset="100%" stop-color="#757575"/>
+    </linearGradient>
+
+    <linearGradient id="form-back" x1="0.18" y1="0.04" x2="0.86" y2="0.92">
+      <stop offset="0%" stop-color="#868686"/>
+      <stop offset="52%" stop-color="#7D7D7D"/>
+      <stop offset="100%" stop-color="#727272"/>
+    </linearGradient>
+
+    <linearGradient id="hair-envelope" x1="0.2" y1="0.05" x2="0.85" y2="0.95">
+      <stop offset="0%" stop-color="#747474"/>
+      <stop offset="55%" stop-color="#6B6B6B"/>
+      <stop offset="100%" stop-color="#636363"/>
+    </linearGradient>
+
+    <radialGradient id="hair-crown-light" cx="0.44" cy="0.32" r="0.54">
+      <stop offset="0%" stop-color="#848484" stop-opacity="0.46"/>
+      <stop offset="65%" stop-color="#787878" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#6B6B6B" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="head-form" x1="0.12" y1="0.1" x2="0.9" y2="0.85">
+      <stop offset="0%" stop-color="#8E8E8E"/>
+      <stop offset="48%" stop-color="#838383"/>
+      <stop offset="85%" stop-color="#777777"/>
+      <stop offset="100%" stop-color="#707070"/>
+    </linearGradient>
+
+    <linearGradient id="torso-bust" x1="0.15" y1="0.05" x2="0.88" y2="0.95">
+      <stop offset="0%" stop-color="#888888"/>
+      <stop offset="52%" stop-color="#7E7E7E"/>
+      <stop offset="100%" stop-color="#737373"/>
+    </linearGradient>
+
+    <linearGradient id="side-turn-plane" gradientUnits="userSpaceOnUse" x1="1282" y1="380" x2="1384" y2="410">
+      <stop offset="0%" stop-color="#6B6B6B" stop-opacity="0"/>
+      <stop offset="48%" stop-color="#6B6B6B" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#666666" stop-opacity="0.52"/>
+    </linearGradient>
+
+    <linearGradient id="under-chin-shade" x1="0.45" y1="0.08" x2="0.55" y2="1">
+      <stop offset="0%" stop-color="#666666" stop-opacity="0.62"/>
+      <stop offset="58%" stop-color="#6E6E6E" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#787878" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="nape-shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#686868" stop-opacity="0.56"/>
+      <stop offset="100%" stop-color="#7E7E7E" stop-opacity="0"/>
+    </linearGradient>
+
+    <radialGradient id="soft-form-highlight" cx="0.46" cy="0.42" r="0.54">
+      <stop offset="0%" stop-color="#949494" stop-opacity="0.42"/>
+      <stop offset="62%" stop-color="#8C8C8C" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#838383" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="nose-plane-light" x1="0.3" y1="0" x2="0.7" y2="1">
+      <stop offset="0%" stop-color="#929292" stop-opacity="0.08"/>
+      <stop offset="55%" stop-color="#959595" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#8E8E8E" stop-opacity="0.12"/>
+    </linearGradient>
+
+    <clipPath id="clip-bust-neck">
+      <path d="M 1196 508
+               C 1198 548, 1194 584, 1180 612
+               C 1142 634, 1092 658, 1066 696
+               C 1049 722, 1046 786, 1045 900
+               L 1487 900
+               C 1486 786, 1478 720, 1456 688
+               C 1424 648, 1372 628, 1344 604
+               C 1334 574, 1334 532, 1344 486 Z"/>
+    </clipPath>
+
+    <!-- 性别中立着衣全身轮廓（左栏正面，颈中水平裁切 y=198，肩顶 y=226，脚底 y=840，总宽 ±136 = 272px） -->
+    <path id="neutral-front-body" d="
+      M -24 198
+      L 24 198
+      C 25 208, 34 215, 52 220
+      C 72 225, 92 230, 102 242
+      C 111 253, 114 272, 115 296
+      C 117 336, 122 376, 127 416
+      C 131 446, 135 474, 136 496
+      C 137 516, 132 536, 124 542
+      C 118 546, 113 540, 111 526
+      C 108 506, 104 476, 98 438
+      C 92 398, 86 356, 80 318
+      C 78 308, 72 308, 71 320
+      C 68 354, 63 388, 61 414
+      C 59 436, 68 462, 73 494
+      C 76 516, 75 544, 72 582
+      C 68 632, 62 686, 57 738
+      C 54 768, 51 792, 50 806
+      C 54 816, 63 825, 65 833
+      C 66 838, 61 840, 52 840
+      L 22 840
+      C 15 840, 13 836, 15 829
+      C 17 819, 19 808, 19 794
+      C 18 742, 15 684, 14 632
+      C 13 582, 9 536, 6 504
+      C 5 496, 3 493, 0 493
+      C -3 493, -5 496, -6 504
+      C -9 536, -13 582, -14 632
+      C -15 684, -18 742, -19 794
+      C -19 808, -17 819, -15 829
+      C -13 836, -15 840, -22 840
+      L -52 840
+      C -61 840, -66 838, -65 833
+      C -63 825, -54 816, -50 806
+      C -51 792, -54 768, -57 738
+      C -62 686, -68 632, -72 582
+      C -75 544, -76 516, -73 494
+      C -68 462, -59 436, -61 414
+      C -63 388, -68 354, -71 320
+      C -72 308, -78 308, -80 318
+      C -86 356, -92 398, -98 438
+      C -104 476, -108 506, -111 526
+      C -113 540, -118 546, -124 542
+      C -132 536, -137 516, -136 496
+      C -135 474, -131 446, -127 416
+      C -122 376, -117 336, -115 296
+      C -114 272, -111 253, -102 242
+      C -92 230, -72 225, -52 220
+      C -34 215, -25 208, -24 198
+      Z"/>
+
+    <!-- 中栏纯 0° 背面着衣全身轮廓（与左栏肩顶 y=226、脚底 y=840 完全齐平，脚跟自然收窄呈纯背面） -->
+    <path id="neutral-back-body" d="
+      M -24 168
+      L 24 168
+      L 24 198
+      C 25 208, 34 215, 52 220
+      C 72 225, 92 230, 102 242
+      C 111 253, 114 272, 115 296
+      C 117 336, 122 376, 127 416
+      C 131 446, 135 474, 136 496
+      C 137 516, 132 536, 124 542
+      C 118 546, 113 540, 111 526
+      C 108 506, 104 476, 98 438
+      C 92 398, 86 356, 80 318
+      C 78 308, 72 308, 71 320
+      C 68 354, 63 388, 61 414
+      C 59 436, 68 462, 73 494
+      C 76 516, 75 544, 72 582
+      C 68 632, 62 686, 57 738
+      C 54 768, 51 792, 50 806
+      C 52 818, 55 828, 55 834
+      C 55 838, 51 840, 44 840
+      L 24 840
+      C 18 840, 16 837, 17 830
+      C 18 820, 19 808, 19 794
+      C 18 742, 15 684, 14 632
+      C 13 582, 9 536, 6 504
+      C 5 496, 3 493, 0 493
+      C -3 493, -5 496, -6 504
+      C -9 536, -13 582, -14 632
+      C -15 684, -18 742, -19 794
+      C -19 808, -18 820, -17 830
+      C -16 837, -18 840, -24 840
+      L -44 840
+      C -51 840, -55 838, -55 834
+      C -55 828, -52 818, -50 806
+      C -51 792, -54 768, -57 738
+      C -62 686, -68 632, -72 582
+      C -75 544, -76 516, -73 494
+      C -68 462, -59 436, -61 414
+      C -63 388, -68 354, -71 320
+      C -72 308, -78 308, -80 318
+      C -86 356, -92 398, -98 438
+      C -104 476, -108 506, -111 526
+      C -113 540, -118 546, -124 542
+      C -132 536, -137 516, -136 496
+      C -135 474, -131 446, -127 416
+      C -122 376, -117 336, -115 296
+      C -114 272, -111 253, -102 242
+      C -92 230, -72 225, -52 220
+      C -34 215, -25 208, -24 198
+      Z"/>
   </defs>
 
-  <!-- 连续中性灰底色 -->
-  <rect width="1600" height="900" fill="#d8d8d8"/>
+  <!-- 100% 均匀无缝中灰摄影棚底色 #555555（零分栏框、零虚线、零辅助线，深色发体轮廓清晰可辨） -->
+  <rect width="1600" height="900" fill="#555555"/>
 
-  <!-- 三栏虚线参考分区 -->
-  <g fill="#cecece" stroke="#adadad" stroke-width="2" stroke-dasharray="8 8">
-    <rect x="50" y="50" width="360" height="800"/>
-    <rect x="440" y="50" width="360" height="800"/>
-    <rect x="830" y="50" width="720" height="800"/>
+  <!-- 左栏（中心 x=255，左外边距 119px）：正面着衣人台全身，颈部中段水平裁切 y=198 -->
+  <g transform="translate(255, 0)">
+    <use href="#neutral-front-body" fill="url(#form-front)"/>
+    <!-- 柔和圆柱受光面与中性基础圆领衣领弧线（杜绝裸胸肌与裸锁骨先验） -->
+    <ellipse cx="-8" cy="360" rx="54" ry="125" fill="url(#soft-form-highlight)" opacity="0.55"/>
+    <path d="M -31 215 Q 0 242 31 215" fill="none" stroke="#6E6E6E" stroke-width="2.4" stroke-linecap="round" opacity="0.62"/>
   </g>
 
-  <!-- 左栏：完整带头正面全身（头顶 y=95，与中栏头顶、肩线、脚底三对齐） -->
-  <g clip-path="url(#front-crop)">
-    <use href="#body-lower" xlink:href="#body-lower" transform="translate(230,0)"/>
-    <path d="M 204 182 L 256 182 L 256 213 L 204 213 Z" fill="#a8a8a8"/>
-    <ellipse cx="195" cy="148" rx="5" ry="13" fill="#a8a8a8"/>
-    <ellipse cx="265" cy="148" rx="5" ry="13" fill="#a8a8a8"/>
-    <ellipse cx="230" cy="145" rx="34" ry="48" fill="#a8a8a8"/>
-    <path d="M 196 138 C 196 105 211 95 230 95 C 249 95 264 105 264 138 C 258 122 246 115 230 116 C 214 115 202 122 196 138 Z" fill="#8f8f8f"/>
-    <path d="M 210 139 Q 217 136 224 139 M 236 139 Q 243 136 250 139 M 212 146 L 222 146 M 238 146 L 248 146 M 230 146 L 228 161 Q 230 163 232 161 M 219 173 Q 230 176 241 173" fill="none" stroke="#808080" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M 204 212 L 230 254 L 256 212 M 230 254 L 230 470 M 172 804 Q 191 796 210 804 M 250 804 Q 269 796 288 804" fill="none" stroke="#808080" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 中栏（中心 x=712，与左栏间距均衡）：严格 0° 带头纯背面着衣人台全身（肩线与脚底 y=840 完全齐平） -->
+  <g transform="translate(712, 0)">
+    <use href="#neutral-back-body" fill="url(#form-back)"/>
+    <ellipse cx="-6" cy="360" rx="52" ry="125" fill="url(#soft-form-highlight)" opacity="0.46"/>
+
+    <!-- 背面基础圆领后领口弧线 -->
+    <path d="M -29 209 Q 0 220 29 209" fill="none" stroke="#6B6B6B" stroke-width="2.2" stroke-linecap="round" opacity="0.58"/>
+
+    <!-- 后颈发际柔和过渡影 -->
+    <path d="M -24 168 L 24 168 L 24 196 Q 0 190 -24 196 Z" fill="url(#nape-shade)"/>
+
+    <!-- 对称双耳背面轮廓（明确 0° 纯背面朝向） -->
+    <path d="M -38 126 C -45 127, -47 137, -45 148 C -43 155, -39 157, -36 153 Z" fill="#7D7D7D"/>
+    <path d="M 38 126 C 45 127, 47 137, 45 148 C 43 155, 39 157, 36 153 Z" fill="#7D7D7D"/>
+
+    <!-- 自然饱满中性背面发型包络（头顶 y=75，与 #555555 底色清晰分离） -->
+    <path d="M -42 132
+             C -45 90, -26 75, 0 75
+             C 26 75, 45 90, 42 132
+             C 40 153, 33 170, 24 178
+             C 12 175, -12 175, -24 178
+             C -33 170, -40 153, -42 132 Z" fill="url(#hair-envelope)"/>
+    <ellipse cx="-3" cy="102" rx="28" ry="20" fill="url(#hair-crown-light)"/>
   </g>
 
-  <!-- 中栏：严格 0° 带头纯背面全身（头顶 y=95，上方留白 y=50..95） -->
-  <g clip-path="url(#back-crop)">
-    <use href="#body-lower" xlink:href="#body-lower" transform="translate(620,0)"/>
-    <path d="M 594 182 L 646 182 L 646 213 L 594 213 Z" fill="#a8a8a8"/>
-    <ellipse cx="585" cy="148" rx="5" ry="13" fill="#a8a8a8"/>
-    <ellipse cx="655" cy="148" rx="5" ry="13" fill="#a8a8a8"/>
-    <ellipse cx="620" cy="145" rx="34" ry="48" fill="#a8a8a8"/>
-    <path d="M 584 146 C 584 106 600 95 620 95 C 640 95 656 106 656 146 C 656 168 648 181 638 185 Q 620 181 602 185 C 592 181 584 168 584 146 Z" fill="#8f8f8f"/>
-    <path d="M 594 212 Q 620 202 646 212 M 552 248 Q 620 264 688 248 M 620 264 L 620 450 M 564 807 L 604 807 M 636 807 L 676 807" fill="none" stroke="#808080" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  </g>
+  <!-- 右栏（x=1045..1481，宽 436px ≈ 全图 27.3%，右外边距 119px 与左外边距严格对称）：微 3/4 无五官人台头肩肖像 -->
+  <g>
+    <!-- 自然颈长与着衣肩胸人台（下巴 y=546 至领口前缘 y=626 仅 80px 自然颈高，落底 y=900） -->
+    <path d="M 1196 508
+             C 1198 548, 1194 584, 1180 612
+             C 1142 634, 1092 658, 1066 696
+             C 1049 722, 1046 786, 1045 900
+             L 1481 900
+             C 1480 786, 1472 720, 1450 688
+             C 1420 648, 1370 628, 1344 604
+             C 1334 574, 1334 532, 1344 486
+             Z" fill="url(#torso-bust)"/>
 
-  <!-- 右栏：大幅面部与正面细节特写（上方留出头饰/冠帽余量） -->
-  <g clip-path="url(#portrait-crop)">
-    <path d="M 865 850 Q 890 745 1095 720 L 1115 640 L 1265 640 L 1285 720 Q 1490 745 1515 850 Z" fill="#a8a8a8"/>
-    <ellipse cx="985" cy="435" rx="22" ry="52" fill="#a8a8a8"/>
-    <ellipse cx="1395" cy="435" rx="22" ry="52" fill="#a8a8a8"/>
-    <ellipse cx="1190" cy="420" rx="200" ry="255" fill="#a8a8a8"/>
-    <path d="M 993 375 C 993 225 1075 158 1190 158 C 1305 158 1387 225 1387 375 C 1365 290 1290 250 1190 255 C 1090 250 1015 290 993 375 Z" fill="#8f8f8f"/>
-    <path d="M 1068 380 Q 1110 368 1152 380 M 1228 380 Q 1270 368 1312 380 M 1078 415 L 1146 415 M 1234 415 L 1302 415 M 1190 415 L 1178 498 Q 1190 508 1202 498 M 1126 562 Q 1190 572 1254 562" fill="none" stroke="#808080" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M 1095 720 L 1190 805 L 1285 720 M 1190 805 L 1190 850" fill="none" stroke="#808080" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  </g>
+    <!-- 肩胸柔和体积高光与严格裁切于轮廓内的中性圆领衣领弧线（取代裸露锁骨与胸锁乳突肌） -->
+    <ellipse cx="1256" cy="770" rx="125" ry="82" fill="url(#soft-form-highlight)" opacity="0.5"/>
+    <g clip-path="url(#clip-bust-neck)">
+      <path d="M 1188 504
+               L 1356 482
+               L 1344 560
+               C 1326 594, 1292 612, 1252 614
+               C 1218 616, 1198 598, 1190 574 Z" fill="url(#under-chin-shade)"/>
+      <path d="M 1172 614 C 1208 646, 1288 648, 1352 608" fill="none" stroke="#6C6C6C" stroke-width="3" stroke-linecap="round" opacity="0.62"/>
+    </g>
 
-  <!-- 对齐辅助线：左中两栏头顶、肩线/领口、脚底三对齐 -->
-  <line x1="50" y1="95" x2="800" y2="95" stroke="#9a9a9a" stroke-width="1.5" stroke-dasharray="6 8"/>
-  <line x1="50" y1="225" x2="800" y2="225" stroke="#888888" stroke-width="2" stroke-dasharray="10 8"/>
-  <line x1="50" y1="815" x2="800" y2="815" stroke="#888888" stroke-width="2.5" stroke-dasharray="14 10"/>
+    <!-- 微 3/4（约 24° 朝向画面左侧）干净无五官头面部雕塑体块（远侧颧骨平滑无假耳凸块、耳下无多余凸角） -->
+    <path d="M 1160 304
+             C 1174 244, 1226 220, 1286 224
+             C 1348 228, 1388 268, 1394 330
+             C 1397 368, 1390 400, 1380 428
+             C 1375 454, 1366 474, 1350 492
+             C 1328 516, 1296 534, 1262 544
+             C 1242 549, 1224 549, 1209 544
+             C 1190 537, 1175 516, 1164 492
+             C 1155 472, 1150 450, 1148 430
+             C 1146 412, 1149 396, 1153 382
+             C 1151 368, 1150 354, 1152 338
+             C 1154 324, 1157 313, 1160 304 Z" fill="url(#head-form)"/>
+
+    <!-- 面部近侧（画面右）柔和侧转体面过渡 -->
+    <path d="M 1298 248
+             C 1306 300, 1304 358, 1300 414
+             C 1298 448, 1290 480, 1272 508
+             C 1258 528, 1240 541, 1222 547
+             C 1242 549, 1262 544, 1282 536
+             C 1312 522, 1334 506, 1350 492
+             C 1366 474, 1375 454, 1380 428
+             C 1389 386, 1393 328, 1376 274 Z" fill="url(#side-turn-plane)"/>
+
+    <!-- 极柔和的无五官人台 3/4 朝向体面（仅保留额面与近侧颧面柔光及柔和 3/4 中轴体面过渡，彻底移除假眼窝椭圆贴片与眼唇裂隙） -->
+    <ellipse cx="1224" cy="324" rx="64" ry="36" fill="url(#soft-form-highlight)"/>
+    <ellipse cx="1268" cy="434" rx="46" ry="30" fill="url(#soft-form-highlight)" opacity="0.68"/>
+    <path d="M 1210 368
+             C 1205 396, 1199 424, 1195 446
+             C 1194 452, 1201 456, 1209 452
+             C 1214 428, 1218 398, 1220 370 Z" fill="url(#nose-plane-light)" opacity="0.72"/>
+
+    <!-- 近侧（画面右）单侧耳朵柔和体块 -->
+    <path d="M 1373 388
+             C 1384 380, 1399 385, 1404 399
+             C 1409 415, 1405 439, 1396 458
+             C 1389 472, 1376 479, 1367 473
+             C 1363 470, 1363 462, 1365 453
+             C 1369 431, 1371 410, 1373 388 Z" fill="#808080"/>
+    <path d="M 1380 403
+             C 1388 400, 1395 407, 1395 421
+             C 1395 435, 1388 449, 1378 457
+             C 1374 449, 1374 432, 1376 417 Z" fill="#6B6B6B" opacity="0.46"/>
+
+    <!-- 自然饱满中性 3/4 发型包络（头顶 y=190..198 保留充裕头饰空间，自然发际线、耳前鬓角与耳后顺滑收束，告别贴头皮泳帽感） -->
+    <path d="M 1152 344
+             C 1146 300, 1156 250, 1188 220
+             C 1220 194, 1272 190, 1324 200
+             C 1374 210, 1410 246, 1418 298
+             C 1424 342, 1416 392, 1396 438
+             C 1403 414, 1403 392, 1388 383
+             C 1381 380, 1375 383, 1373 388
+             C 1367 404, 1361 414, 1354 414
+             C 1351 384, 1347 348, 1334 322
+             C 1316 290, 1282 276, 1238 274
+             C 1198 272, 1170 286, 1158 314
+             C 1154 324, 1153 334, 1152 344 Z" fill="url(#hair-envelope)"/>
+    <ellipse cx="1276" cy="228" rx="82" ry="26" fill="url(#hair-crown-light)"/>
+  </g>
 </svg>

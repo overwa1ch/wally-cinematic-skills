@@ -38,7 +38,7 @@ cp -R wally-cinematic-* "$project/.agents/skills/"
 | `wally-cinematic-video-prompt` | V1.0 | 设计镜头与表演，写整稿或局部修订，检查文字和回片。 |
 | `wally-cinematic-story-idea-generator` | V1.2 | 提炼故事支点，用四幕和十个事件序列展开长纲。 |
 | `wally-cinematic-screenplay-writer` | V2.4 | 设计人物、结构和场景，创作或修改对白、旁白。 |
-| `wally-cinematic-asset-designer` | V3.18 | 制作人物、道具、地点、动态角色参考与本地三维白模预演。 |
+| `wally-cinematic-asset-designer` | V3.19 | 制作角色与声音（`Cxx`/`Gxx`/`VOxx`/`Cxx-ref`）、地点（`Sxx`）、道具（`Pxx`/`Pxx-ref`）、本地三维白模预演（`WBxx`）与单幅效果图。 |
 | `wally-cinematic-visual-style-extractor` | V1.7 | 提取有画面依据的风格特征，说明怎样迁移到新素材。 |
 | `wally-cinematic-sound-designer` | V1.0 | 设计后期音效，试配声音，调整声画同步和音乐衔接。 |
 | `wally-cinematic-camera-designer` | V1.6 | 兼容原摄影名称，使用统一视频提示词方法。 |
@@ -49,7 +49,7 @@ cp -R wally-cinematic-* "$project/.agents/skills/"
 - **讨论和试稿**　先说清人物的意图和观众何时看见或听见什么。另试一版时单独保留，采纳其中一处时只合入这一处。
 - **完整提示词**　[交付约定](wally-cinematic-video-prompt/references/contract.md)沿用十段式，按需选用 `REFERENCE`、`FORMAT`、`STYLE`、`CAMERA`、`ACTING TASKS`、`THE SHOT`、`SPOKEN LINE`、`LIGHT`、`AUDIO` 和 `NEGATIVE`。用户指定的格式优先。画幅和成像风格按项目选择。
 - **局部修订**　保留原稿格式、镜号、时码精度和已定台词。某一镜的焦段仅约束该镜。动作和回应写进对应时间段，保留跨镜对白、画外声和反应时机。
-- **素材和白模**　人物与场景图提供外观参考。[白模](wally-cinematic-asset-designer/types/whitebox-video.md)用于验证位移、空间、调度、构图和运镜。参考与新要求有差异时，按新要求写，差异放在提示词外。
+- **素材和白模**　人物、场景与道具参考定外观与结构，角色声音（`VOxx`）按需锁音色。[白模](wally-cinematic-asset-designer/types/whitebox-video.md)用于验证位移、空间、调度、构图和运镜。参考与新要求有差异时，按新要求写，差异放在提示词外。
 - **检查与生成**　只要求检查时保留原稿。看回片时对照画面和原声，说明实际核验范围。付费操作须在明确授权的范围内执行。创作取舍由用户确认。
 
 ## 按需查阅
@@ -57,7 +57,7 @@ cp -R wally-cinematic-* "$project/.agents/skills/"
 - [专业分工与素材](wally-cinematic-helper/references/workflow-guide.md)和[画布、声音与交付](wally-cinematic-helper/references/production.md)说明如何沿用项目决定、绑定素材和核对导出。
 - [摄影设计](wally-cinematic-video-prompt/references/camera-craft.md)、[表演方法](wally-cinematic-video-prompt/references/acting-method.md)、[台词执行](wally-cinematic-video-prompt/references/spoken-line.md)和[回片审查](wally-cinematic-video-prompt/references/review.md)分别处理具体问题。
 - 编剧按任务选用[创意工具包](wally-cinematic-screenplay-writer/references/ideation-toolkit.md)、[跨体裁借鉴](wally-cinematic-screenplay-writer/references/cross-format-borrowing.md)和[记忆检查点](wally-cinematic-screenplay-writer/references/memory-checkpoints.md)。
-- 资产包括 `Cxx`、`Gxx`、`CSxx`、`Pxx`、`Pxx-state` 和 `Sxx`，以及可选的 `Cxx-ref` 和 `WBxx`。见[生图与归档](wally-cinematic-asset-designer/references/codex-image-generation.md)、[角色布局板](wally-cinematic-asset-designer/assets/cxx-layout-board.png)、[道具布局板](wally-cinematic-asset-designer/assets/pxx-layout-board.png)和[动态角色参考](wally-cinematic-asset-designer/types/dynamic-character-video.md)。
+- 资产按角色与生物（`Cxx`、`Gxx`、`VOxx`、`Cxx-ref`）、场景与空间（`Sxx`）、道具（`Pxx`、`Pxx-ref`）及场次预演与单帧（`WBxx`、单幅效果图）组织，跨镜持续状态统一按 `<主编号>_<状态>` 单列派生页。见[生图与归档](wally-cinematic-asset-designer/references/image-generation-execution.md)、[角色三栏布局图](wally-cinematic-asset-designer/assets/cxx-layout-board.png)、[角色声音](wally-cinematic-asset-designer/types/voxx.md)、[动态角色参考](wally-cinematic-asset-designer/types/dynamic-character-video.md)和[动态道具参考](wally-cinematic-asset-designer/types/pxx-ref.md)。
 - [风格提取](wally-cinematic-visual-style-extractor/SKILL.md)把风格分别落实到成像、用光和镜头细节。[后期声音](wally-cinematic-sound-designer/SKILL.md)以实际时间线为准，附[音乐衔接工具](wally-cinematic-sound-designer/references/music-transition.md)。
 
 ## 源码维护

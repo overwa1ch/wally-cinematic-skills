@@ -1,42 +1,40 @@
 ---
 name: wally-cinematic-asset-designer
-description: Use only when the user explicitly requests wally-cinematic-asset-designer or $wally-cinematic-asset-designer by name. Prepare reusable image assets (Cxx/Gxx/CSxx/Pxx/Pxx-state/Sxx) with Codex built-in image generation (or the host image tool), optional 2-panel dynamic character refs (Cxx-ref), or local 3D whitebox previs videos and visual specs (WBxx) for human review, or deliver text prompts when no image backend is available. Screenplay, performance, and scene-video prompts stay with specialists.
+description: Use only when the user explicitly requests wally-cinematic-asset-designer or $wally-cinematic-asset-designer by name. Prepare image assets, voice references, dynamic character/prop references, or local 3D whitebox previs to the requested specifications.
 ---
 
-# Wally Cinematic Asset Designer
+# 影视资产工具箱
 
-规划并交付生视频前的可复用图片资产、可选动态角色参考（`Cxx-ref`）与本地 3D 白模预演参考及造型规范（`WBxx`）。
+Version: `wally-cinematic-asset-designer@2026-12-25-v3.19-asset-toolbox`
 
-Version: `wally-cinematic-asset-designer@2026-12-14-v3.18-whitebox-previs`
+创作不按固定顺序，按项目实际进度和需求直接选用或组合下列资产与做法。时间充裕时按高质量拆分路径做稳，时间紧张或已有可用素材时直接简出或复用；定向修改只动指定部分。
 
-## 共用边界
+## 资产与能力
 
-- 接受剧本、文字、表格、图像、故事板、镜头方案与已有资产等混合输入；只处理影响当前产物的缺失与矛盾，不要求重做前序阶段。既有镜头方案与故事板仅作视觉或空间搭台依据，不改镜头序列。
-- 按用户说明与已选记录绑定参考图，仅在用途不清且影响输入时补问；具体依赖见类型文件。
-- **人工视觉审查**：生成图、动态角色参考与本地 3D 白模预演视频的观感、风格、空间运镜与可用性统一由人审查。Agent 只核对回执、状态、文件关联与元数据，不做 AI 审图打分、筛选或自动重画；任何上游生图前提示词与绑定核对均不代替人工视觉审查。
-- 只交付本次请求；`Cxx-ref` 与 `WBxx` 均为可选参考，缺失不阻塞制作且不自动追加。角色霜冻、污渍、伤口等临时外观状态交由后期图层与蒙版处理，不单建角色状态资产页。
-- `Cxx-ref` 可沿用剧本原句编写短表演，`WBxx` 仅按给定镜头／调度依据通过本地三维搭台表达大致位移、空间、构图与运镜（通常使用 Blender 制作，只搭台不改戏）；原创剧情、对白改写、镜头拆解与机位重设、剧情表演／声音及最终场景视频提示词归对应专业技能。
-- **提示词四规则**：只写可见结果（不写画外物件或原因）、只写当前景别／视图可见内容、同一属性只给一个方向、动作姿态排除写成正面状态（物件／瑕疵／成像排除放负面字段）；详例按需见[提示词写作规则](references/prompt-writing-rules.md)。
+只列[资产清单](references/planning.md)时，仅读本页和清单页。制作具体资产时再按需读取对应规格；设定类图片资产（Cxx/Gxx/Sxx/Pxx）共用[图片提示词规范](references/contracts.md)。
 
-## 图片版本与交付
+### 角色与生物
 
-- 按本次范围与数量交付；未指定数量时不自动扩成候选包，定稿直接执行，定向修改只处理指定版本。
-- 多方案须每套独立完整输入并注明实际差异（改编号／随机重画不计不同方案）；同输入多次生成记为重复采样。
-- 全部生成结果交人审查并说明输入意图与执行状态；整理反馈或归档不触发生图。如实记录用户选定版本与原图，外部素材可直接引用。
+- [单人 Cxx](types/cxx.md)　时间充裕时先分做面部与服装再单轮合成三栏图（正面无头全身｜背面完整全身｜微 3/4 肖像特写）；时间紧张可直接一步出图。
+- [匿名群演 Gxx](types/gxx.md)　同类群演 6–8 人，单排站在同一地线上，每人全身入画。
+- [角色声音 VOxx](types/voxx.md)　12–20 秒纯净干声参考样本，跨镜头锁定角色或旁白音色。
+- [动态角色参考 Cxx-ref](types/dynamic-character-video.md)　默认 10–15 秒双格视频，结合人物设定量身定制姿态习惯、微表情、声音与口型。
 
-## 按任务读取
+### 场景与空间
 
-只读当前任务入口。只要定义／提示词时交付文本；要图时按[Codex 生图与归档](references/codex-image-generation.md)使用 Codex 内置生图或宿主可用生图工具执行，无可用工具时交付文本。定稿执行时核对范围、数量与参考，逐字沿用输入。
+- [地点 Sxx](types/sxx.md)　无人物空场景参考图；时间充裕时先分做空间灰模与材质样本再锁布局合成，时间紧张可直接出图。
 
-| 任务 | 读取入口 |
-| --- | --- |
-| 已有图片定向修材质／重布光 | [targeted-image-revision.md](references/targeted-image-revision.md) |
-| 动态角色参考（`Cxx-ref`，可选） | [dynamic-character-video.md](types/dynamic-character-video.md) |
-| 本地 3D 白模预演与造型规范（`WBxx`） | [whitebox-video.md](types/whitebox-video.md) ＋ [人工审查流程](references/review-protocol.md)（通常使用 Blender 本地三维搭台并归档 `<AssetID>_r<轮次>_v<版本>.mp4`） |
-| 图片生成、收集与恢复 | [codex-image-generation.md](references/codex-image-generation.md) ＋ [生成记录](templates/generation-record.md) |
-| 资产规划与类型选择 | [planning.md](references/planning.md)；按需读[regional-anchor.md](references/regional-anchor.md)、[style-aesthetic.md](references/style-aesthetic.md)、[方案模板](templates/visual-direction-proposal.md) |
-| 单幅效果图 | [craft.md](references/craft.md) ＋ [style-aesthetic.md](references/style-aesthetic.md)（按需读[regional-anchor.md](references/regional-anchor.md)） |
-| 单项正式图片资产 | [contracts.md](references/contracts.md) ＋ 类型文件（无需绕读 `planning.md`）：`Cxx`→[cxx.md](types/cxx.md)、`Gxx`→[gxx.md](types/gxx.md)、`CSxx`→[csxx.md](types/csxx.md)、`Pxx`→[pxx.md](types/pxx.md)、`Pxx-state`→[pxx-state.md](types/pxx-state.md)、`Sxx`→[sxx.md](types/sxx.md) |
-| 人工审查交付与反馈修订 | [review-protocol.md](references/review-protocol.md) |
+### 道具
 
-交付止于本次请求，不自动安排后续阶段。
+- [基础道具 Pxx](types/pxx.md)　单一主视图完整呈现道具；复杂或机械结构可直接出图，需严格锁定三维几何尺度或已有 3D 模型时按需先做本地 3D 白模再材质化。
+- [动态道具参考 Pxx-ref](types/pxx-ref.md)　复杂或机械连动道具的多角度与运作动态参考（按需）。
+
+### 场次预演与单帧
+
+- [白模预演 WBxx](types/whitebox-video.md)　本地 3D 无声视频，呈现构图、运镜、角色调度和剪辑节奏。通常用 Blender 制作（沿用包内脚本校验）。
+- [单幅效果图](references/craft.md)　独立剧情静帧或气氛效果图（按需）。
+
+## 交付
+
+- 只要提示词时交付文本；需要出图或归档时按[生图与归档](references/image-generation-execution.md)执行，定稿提示词逐字沿用。
+- 交付全部结果由用户选定；[已有图片修订](references/targeted-image-revision.md)按需使用。仅在用户明确要求检查时读取[资产检查](references/review-protocol.md)。

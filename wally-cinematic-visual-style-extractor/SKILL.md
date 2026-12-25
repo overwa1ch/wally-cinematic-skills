@@ -67,10 +67,10 @@ Never leave abstract adjectives (`cinematic`, `premium`, `dreamy`, `authentic`, 
 - **Local sibling specialists** (for mixed cross-module requests, return only the requested visual-style artifact; if a request contains no visual-style product, name the matching specialist below and stop):
   - `wally-cinematic-story-idea-generator` — story pivots & ~10k event-action outlines
   - `wally-cinematic-screenplay-writer` — screenplays, scene logic, dialogue & voiceover wording
-  - `wally-cinematic-asset-designer` — reusable image assets (`Cxx`/`Gxx`/`CSxx`/`Pxx`/`Pxx-state`/`Sxx`), optional dynamic character video (`Cxx-ref`), local 3D whitebox previs videos & visual specs (`WBxx`)
+  - `wally-cinematic-asset-designer` — characters & creatures (`Cxx`/`Gxx`/`VOxx`/`Cxx-ref`), empty locations (`Sxx`), props (`Pxx`/`Pxx-ref`), and local 3D whitebox previs (`WBxx`) & standalone keyframes
   - `wally-cinematic-video-prompt` — camera and performance design, dialogue delivery, sound space, prompt assembly and footage review
   - `wally-cinematic-sound-designer` — post-production SFX spotting, cue auditioning, synced-audio repair & music transitions
   - `wally-cinematic-helper` — Wally directs the project and integrates creative decisions and deliverables
 - **Downstream handoff mapping**:
-  - Into `wally-cinematic-asset-designer`: omit style prose whenever a style reference image is bound; never add Style blocks to `Cxx`/`Gxx`/`CSxx` character sheets. (Inspecting supplied reference images here is for style extraction only, distinct from `wally-cinematic-asset-designer`'s ban on Agent visual review of generated asset outputs.)
+  - For `wally-cinematic-asset-designer`, follow the chosen asset template and each reference's stated purpose (`Cxx`/`Gxx` sheets use no separate Style field; keep `Sxx` `STYLE:` when applicable). Route extracted dramatic lighting/atmosphere (`Light / atmosphere`, colored rim light, haze) and scene ambient colors only to `Sxx` and standalone keyframes (单幅效果图)—never overwrite the uniform soft studio reference light and pure neutral gray studio background of realistic `Cxx`/`Gxx`/`Cxx-ref`/`Pxx`/`Pxx-ref`. For `Pxx` `视觉表现` and `Pxx-ref`, transfer medium/imaging texture and surface palette only, preserving `regional-anchor` era/wear facts.
   - Into `wally-cinematic-video-prompt`: split extracted rules across `STYLE:` (imaging/palette/overall finish), `LIGHT:` (light sources/atmosphere), and `THE SHOT:` (per-shot readable surface/material texture).

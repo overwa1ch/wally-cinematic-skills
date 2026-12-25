@@ -251,21 +251,23 @@ class SkillContractTests(unittest.TestCase):
         asset_skill = self.read("wally-cinematic-asset-designer/SKILL.md")
         asset_policy = self.read("wally-cinematic-asset-designer/agents/openai.yaml")
         whitebox = self.read("wally-cinematic-asset-designer/types/whitebox-video.md")
-        self.assertIn("wally-cinematic-asset-designer@2026-12-14-v3.18-whitebox-previs", asset_skill)
-        self.assertIn("local 3D whitebox previs videos", asset_policy)
+        wb_script = self.read("wally-cinematic-asset-designer/scripts/whitebox.py")
+        self.assertIn("wally-cinematic-asset-designer@2026-12-25-v3.19-asset-toolbox", asset_skill)
+        for policy_token in ("voice references", "dynamic character/prop references", "local 3D whitebox previs videos"):
+            self.assertIn(policy_token, asset_policy)
         for phrase in (
-            "尽可能用简单的几何体表示",
-            "圆柱体",
-            "球体",
-            "发挥空间",
-            "不同关键人物用不同颜色区分",
-            "通常使用 Blender",
-            "本地三维搭台",
-            "只搭台、不改戏",
-            "wally-cinematic-video-prompt",
-            "<AssetID>_r<轮次>_v<版本>.mp4",
+            "普通走位每人一个圆柱表示身体，一个球表示头部",
+            "关键人物各用不同纯色，同一人跨镜同色",
+            "本地用 Blender",
+            "../scripts/whitebox.py",
+            "Blocking(",
+            "白模无音轨",
+            "sxx.md",
+            "pxx.md",
         ):
             self.assertIn(phrase, whitebox)
+        self.assertIn("class Blocking:", wb_script)
+        self.assertNotIn("skill_" + "root", wb_script)
         for forbidden_wb in (
             "/Applications" + "/Blender",
             "即梦",
@@ -275,7 +277,6 @@ class SkillContractTests(unittest.TestCase):
             self.assertNotIn(forbidden_wb, whitebox)
 
         self.assertNotIn("上游提交前盲审", whitebox)
-        self.assertIn("参考范围", whitebox)
 
     def test_director_can_write_and_review_without_another_skill(self) -> None:
         director = REPO / "wally-cinematic-helper"
@@ -312,75 +313,74 @@ class SkillContractTests(unittest.TestCase):
                 self.assertIn("$" + name, policy)
                 self.assertIn("allow_implicit_invocation: false", policy)
 
-    def test_prop_state_contract(self) -> None:
-        state = self.read("wally-cinematic-asset-designer/types/pxx-state.md")
-        labels = (
-            "**参考绑定**", "**目标状态**", "**状态变化**",
-            "**保持不变**", "**材质与物理表现**",
-        )
-        positions = [state.index(label) for label in labels]
-        self.assertEqual(positions, sorted(positions))
-        self.assertIn("缺图时指出缺失并停止", state)
-        self.assertIn("仅在用户明确要求草案", state)
-        self.assertIn("画面只呈现一个目标状态", state)
-        self.assertIn("每个目标状态单做一张主视图", state)
+    def test_single_state_isolation_voxx_and_pxx_ref_contracts(self) -> None:
+        asset_root = REPO / "wally-cinematic-asset-designer"
+        self.assertFalse((asset_root / "types/pxx-state.md").exists())
+        self.assertFalse((asset_root / "types/csxx.md").exists())
+        self.assertFalse((asset_root / "references/codex-image-generation.md").exists())
 
-    def test_asset_v317_layout_boards_and_ids(self) -> None:
+        contracts = self.read("wally-cinematic-asset-designer/references/contracts.md")
+        self.assertIn("单一状态图（新状态替代而非叠加基础图）", contracts)
+        self.assertIn("均匀柔和的摄影棚参考光", contracts)
+
+        revision = self.read("wally-cinematic-asset-designer/references/targeted-image-revision.md")
+        self.assertIn("<主编号>_<状态>", revision)
+        self.assertIn("原始选定图为输入单轮完成", revision)
+
+        voxx = self.read("wally-cinematic-asset-designer/types/voxx.md")
+        for phrase in ("12–20 秒", "纯净干声", "VOxx_r<轮次>_v<版本>.<ext>", "wally-cinematic-sound-designer"):
+            self.assertIn(phrase, voxx)
+
+        pxx_ref = self.read("wally-cinematic-asset-designer/types/pxx-ref.md")
+        for phrase in ("**驱动方式**", "5–10 秒", "P01_damaged-ref", "无旁白人声"):
+            self.assertIn(phrase, pxx_ref)
+
+    def test_asset_v319_layout_board_and_four_categories(self) -> None:
         asset_root = REPO / "wally-cinematic-asset-designer"
         self.assertFalse((asset_root / "templates/dynamic-character-reference-10s 2.txt").exists())
-        for empty_dir in ("examples", "scripts", "tests"):
+        self.assertFalse((asset_root / "assets/pxx-layout-board.png").exists())
+        self.assertFalse((asset_root / "assets/pxx-layout-board.svg").exists())
+        for empty_dir in ("examples", "tests"):
             self.assertFalse((asset_root / empty_dir).exists(), empty_dir)
 
-        for board in ("assets/cxx-layout-board.png", "assets/pxx-layout-board.png"):
-            data = (asset_root / board).read_bytes()
-            self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n", board)
-            pos = 8
-            dims = None
-            while pos < len(data):
-                length = struct.unpack(">I", data[pos : pos + 4])[0]
-                ctype = data[pos + 4 : pos + 8]
-                chunk = data[pos + 8 : pos + 8 + length]
-                crc = struct.unpack(">I", data[pos + 8 + length : pos + 12 + length])[0]
-                self.assertEqual(zlib.crc32(ctype + chunk) & 0xFFFFFFFF, crc, f"{board} {ctype}")
-                if ctype == b"IHDR":
-                    dims = struct.unpack(">II", chunk[:8])
-                pos += 12 + length
-            self.assertEqual(dims, (1600, 900), board)
+        data = (asset_root / "assets/cxx-layout-board.png").read_bytes()
+        self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
+        pos = 8
+        dims = None
+        while pos < len(data):
+            length = struct.unpack(">I", data[pos : pos + 4])[0]
+            ctype = data[pos + 4 : pos + 8]
+            chunk = data[pos + 8 : pos + 8 + length]
+            crc = struct.unpack(">I", data[pos + 8 + length : pos + 12 + length])[0]
+            self.assertEqual(zlib.crc32(ctype + chunk) & 0xFFFFFFFF, crc, f"cxx-layout-board.png {ctype}")
+            if ctype == b"IHDR":
+                dims = struct.unpack(">II", chunk[:8])
+            pos += 12 + length
+        self.assertEqual(dims, (1600, 900))
 
         cxx_svg = self.read("wally-cinematic-asset-designer/assets/cxx-layout-board.svg")
-        self.assertIn("xmlns:xlink=", cxx_svg)
-        self.assertIn("xlink:href=", cxx_svg)
-        self.assertIn("references/codex-image-generation.md", cxx_svg)
-        self.assertIn("完整带头正面全身", cxx_svg)
-        for retired in ("颈部裁切", "颈部水平裁切", "无头正面"):
-            self.assertNotIn(retired, cxx_svg)
+        self.assertIn("中性人台三栏布局参考底板", cxx_svg)
+        self.assertIn("#555555", cxx_svg)
+        self.assertNotIn("stroke-dasharray", cxx_svg)
 
         cxx_md = self.read("wally-cinematic-asset-designer/types/cxx.md")
-        self.assertIn("左栏为完整带头的正面全身视图", cxx_md)
-        self.assertIn("两栏的头顶、肩线／领口与双脚鞋底分别对齐", cxx_md)
-        for retired in ("颈部裁切", "颈部水平裁切", "无头正面", "左栏露头", "左栏露出头部"):
-            self.assertNotIn(retired, cxx_md)
-
-        dyn_md = self.read("wally-cinematic-asset-designer/types/dynamic-character-video.md")
-        dyn_tpl = self.read("wally-cinematic-asset-designer/templates/dynamic-character-reference-10s.txt")
-        for retired in ("颈部裁切", "无头正面"):
-            self.assertNotIn(retired, dyn_md)
-            self.assertNotIn(retired, dyn_tpl)
-
-        pxx_svg = self.read("wally-cinematic-asset-designer/assets/pxx-layout-board.svg")
-        self.assertIn("references/codex-image-generation.md", pxx_svg)
+        self.assertIn("从颈部中段水平裁切", cxx_md)
+        self.assertIn("右栏肖像约占全图 25%–30%", cxx_md)
+        self.assertIn("退回左栏完整带头正面全身", cxx_md)
+        self.assertIn("分步合成路线", cxx_md)
+        self.assertIn("一步直出路线", cxx_md)
 
         skill = self.read("wally-cinematic-asset-designer/SKILL.md")
-        contracts = self.read("wally-cinematic-asset-designer/references/contracts.md")
-        exec_doc = self.read("wally-cinematic-asset-designer/references/codex-image-generation.md")
+        exec_doc = self.read("wally-cinematic-asset-designer/references/image-generation-execution.md")
         sxx = self.read("wally-cinematic-asset-designer/types/sxx.md")
-        self.assertIn("wally-cinematic-asset-designer@2026-12-14-v3.18-whitebox-previs", skill)
-        for token in ("Cxx-ref", "WBxx"):
+        self.assertIn("wally-cinematic-asset-designer@2026-12-25-v3.19-asset-toolbox", skill)
+        for token in ("### 角色与生物", "### 场景与空间", "### 道具", "### 场次预演与单帧", "VOxx", "Cxx-ref", "Pxx-ref", "WBxx"):
             self.assertIn(token, skill)
-            self.assertIn(token, contracts)
-        self.assertIn("<AssetID>_r<轮次>_v<版本>.<ext>", exec_doc)
+        self.assertIn("<主编号>[_<状态>][-ref]_r<轮次>_v<版本>.<ext>", exec_doc)
+        self.assertIn("拆分锁布局路线", sxx)
+        self.assertIn("一步直出路线", sxx)
         self.assertIn("NEGATIVE", sxx)
-        self.assertIn("color", sxx)
+        self.assertIn("COLOR", sxx)
 
     def test_video_prompt_contract_and_fallbacks(self) -> None:
         for split_dir in ("wally-cinematic-camera-designer", "wally-cinematic-performance-designer"):
@@ -422,10 +422,14 @@ class SkillContractTests(unittest.TestCase):
 
         self.assertIn("沿用已确认的时间精度和帧边界", contract)
         self.assertIn("镜头专属参数仅在原本指定的镜头生效", contract)
-        self.assertIn("`CSxx`", contract)
-        self.assertIn("`Pxx-state`", contract)
+        self.assertIn("`VOxx`", contract)
+        self.assertIn("`Pxx-ref`", contract)
+        self.assertIn("`<主编号>_<状态>`", contract)
+        self.assertIn("单状态隔离", contract)
         self.assertNotIn("默认使用 2.39:1", contract)
-        for term in ("跨切点对白", "画面切点", "听者反应", "交接道具"):
+        spoken = self.read("wally-cinematic-video-prompt/references/spoken-line.md")
+        self.assertIn("`VOxx`", spoken)
+        for term in ("跨切点对白", "画面切点", "听者反应", "交接道具", "单状态隔离", "`VOxx`"):
             self.assertIn(term, review)
 
     def test_standalone_packages_share_one_method(self) -> None:
@@ -495,6 +499,9 @@ class SkillContractTests(unittest.TestCase):
             "wally-cinematic-video-prompt",
             "wally-cinematic-sound-designer",
             "THE SHOT:",
+            "VOxx",
+            "Pxx-ref",
+            "uniform soft studio reference light",
         ):
             self.assertIn(present, skill)
         for forbidden_vs in (
@@ -522,6 +529,8 @@ class SkillContractTests(unittest.TestCase):
         workflow = self.read("wally-cinematic-helper/references/workflow-guide.md")
         self.assertIn("wally-cinematic-sound-designer@2026-11-29-v1.0-post-sfx-transition", skill)
         self.assertIn("wally-cinematic-video-prompt", skill)
+        self.assertIn("wally-cinematic-asset-designer", skill)
+        self.assertIn("VOxx", skill)
         self.assertIn("allow_implicit_invocation: false", policy)
         self.assertTrue((REPO / "wally-cinematic-sound-designer/scripts/render_transition.py").is_file())
         for asset in (
