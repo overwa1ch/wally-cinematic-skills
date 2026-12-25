@@ -11,7 +11,6 @@ import re
 VIDEO = "wally-cinematic-video-prompt"
 HELPER = "wally-cinematic-helper"
 ALIASES = ("wally-cinematic-camera-designer", "wally-cinematic-performance-designer")
-ASSET = "wally-cinematic-asset-designer"
 REFERENCES = (
     "acting-method.md", "camera-craft.md", "camera-troubleshooting.md",
     "contract.md", "granularity.md", "interaction-examples.md", "optics-anamorphic.md",
@@ -42,8 +41,6 @@ def expected_files(root: Path) -> dict[Path, bytes]:
         contents = (source / "references" / filename).read_bytes()
         for name in (*ALIASES, HELPER):
             files[root / name / "references" / filename] = contents
-    rules = Path("references/prompt-writing-rules.md")
-    files[root / ASSET / rules] = (source / rules).read_bytes()
     return files
 
 

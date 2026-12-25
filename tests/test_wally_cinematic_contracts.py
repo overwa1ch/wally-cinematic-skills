@@ -338,6 +338,7 @@ class SkillContractTests(unittest.TestCase):
     def test_asset_v319_layout_board_and_four_categories(self) -> None:
         asset_root = REPO / "wally-cinematic-asset-designer"
         self.assertFalse((asset_root / "templates/dynamic-character-reference-10s 2.txt").exists())
+        self.assertFalse((asset_root / "references/prompt-writing-rules.md").exists())
         self.assertFalse((asset_root / "assets/pxx-layout-board.png").exists())
         self.assertFalse((asset_root / "assets/pxx-layout-board.svg").exists())
         for empty_dir in ("examples", "tests"):
@@ -366,7 +367,7 @@ class SkillContractTests(unittest.TestCase):
         cxx_md = self.read("wally-cinematic-asset-designer/types/cxx.md")
         self.assertIn("从颈部中段水平裁切", cxx_md)
         self.assertIn("右栏肖像约占全图 25%–30%", cxx_md)
-        self.assertIn("退回左栏完整带头正面全身", cxx_md)
+        self.assertNotIn("退回左栏完整带头正面全身", cxx_md)
         self.assertIn("分步合成路线", cxx_md)
         self.assertIn("一步直出路线", cxx_md)
 
@@ -453,8 +454,6 @@ class SkillContractTests(unittest.TestCase):
             self.assertEqual({p.name for p in copies.iterdir()}, {p.name for p in docs})
             for doc in docs:
                 self.assertEqual((copies / doc.name).read_bytes(), doc.read_bytes())
-        rules = Path("references/prompt-writing-rules.md")
-        self.assertEqual((master / rules).read_bytes(), (REPO / "wally-cinematic-asset-designer" / rules).read_bytes())
 
     def test_sync_detects_drift_and_leaves_metadata_intact(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
